@@ -265,8 +265,8 @@ function driveInit(sh) {
   }
   var magicE = base > 0 && info.drive === 'magic' && drvParts(T).E.length > 0;   // 魔法動力源有實體（TASK-0680，Tim 2026-10-17「直接讓管風琴等於動力源」：風暴角號船長室的管風琴標 kind=engine）⇒ 也走動力件那一條；沒標 ⇒ 照舊用整艘船殼
   var chain = base > 0 && kind !== 'oar' && (!(info.drive === 'magic') || magicE) ? drvBind(sh, P.filter(function (p) { return p.kind === (magicE ? 'magic' : 'steam'); })) : null;
-  var sides = {}; P.forEach(function (p) { if (p.kind === 'sail' || p.kind === 'magic') return; var dy = p.p[1] - T.cy; p.sd = p.sg || (Math.abs(dy) > DRV_SIDE_MIN ? (dy > 0 ? 1 : -1) : 0); if (p.sd) sides[p.sd] = 1; });   // 哪一舷（差動轉向）
-  var R = HELM_TQ ? helmItems(sh) : null; if (R) R.forEach(function (p) { P.push(p); });   // 操舵（TASK-0777）：舵也是動力清單的一項（見「操舵」那一段）
+  var sides = {}; P.forEach(function (p) { if (p.kind === 'sail' || p.kind === 'magic') return; var dy = p.p[1] - T.cy; p.sd = p.sg === undefined ? (Math.abs(dy) > DRV_SIDE_MIN ? (dy > 0 ? 1 : -1) : 0) : p.sg; if (p.sd) sides[p.sd] = 1; });   // 哪一舷（差動轉向）
+  var R = HELM_TQ ? helmItems(sh, P) : null; if (R) R.forEach(function (p) { P.push(p); });   // 操舵（TASK-0777）：舵也是動力清單的一項（見「操舵」那一段）
   sh.drive = { P: P, R: R, C: chain, kind: kind, oph: 0, ophS: [0, 0], dfk: 1, dfs: 0, dif: !!(sides[1] && sides[-1]), k: DRV_KD * Math.pow(Math.max(1, T.disp || 1), 2 / 3),
     L: Math.max(5, ((T.wl1 || T.hx1) - (T.wl0 || T.hx0)) * S), M: null, W: 0, cap: 1, Fx: 0, drag: 0, a: 0, tq: 0, om: 0, vT: 0, tqD: 0, dS: 0, dS1: 0, eff: 1 };
   sh.tele = TELE_FULL; sh.power = base > 0 ? TELE[sh.tele] : 0;
@@ -350,8 +350,12 @@ function drvLinks(sh, p, C, bk, rw, cut) {
 }
 /** 槳手數（meta rowers，至少 1）。 */
 function oarRowers(m) { return Math.max(1, Math.round(+(m.meta || {}).rowers || 1)); }
-/** 槳在哪一舷（+1 右舷 S ＝ 格 +y、−1 左舷 P）：meta side，沒寫 ⇒ 照槳座在中線哪一邊。 */
-function oarSide(sh, m) { var sd = String((m.meta || {}).side || '').toUpperCase(); return sd === 'S' ? 1 : sd === 'P' ? -1 : m.pts.pivot[1] >= sh.T.cy ? 1 : -1; }
+/** 槳在哪一舷（+1 右舷、−1 左舷、0 艉櫓）：舷槳沒寫 side ⇒ 照槳座在中線哪一邊。 */
+function oarSide(sh, m) {
+  var mt = m.meta || {}, sd = String(mt.side || '').toUpperCase();
+  if (+mt.scull === 1) return 0;
+  return sd === 'S' ? 1 : sd === 'P' ? -1 : m.pts.pivot[1] >= sh.T.cy ? 1 : -1;
+}
 /** 每支槳現在幾個槳手在崗（還能動、不在走路；40_crew.js 槳手 c.oar ＝ 那支槳的模型）。 */
 function oarManned(sh) { var M = new Map(); sh.crew.forEach(function (c) { if (c.role === ROLE.OAR && crewAble(c) && !c.walk && c.oar) M.set(c.oar, (M.get(c.oar) || 0) + 1); }); return M; }
 /** 划槳（畫面；driveStep 每一步）：每一舷一個相位 D.ophS（[左舷, 右舷]；D.oph ＝ 右舷，舊的讀法），槳頻 ∝ 俥鐘（倒划反著走）；φ 0…0.5 槳葉在水裡往後掃（出力）、0.5…1 抬出水往前回槳。
@@ -367,8 +371,19 @@ function oarAnim(sh, D, dt) {
     var m = p.m, t = 2 * Math.PI * D.ophS[p.sg > 0 ? 1 : 0]; m.oph = D.ophS[p.sg > 0 ? 1 : 0];
     if (!m.alive || m.moved || !(p.ok > 0)) { m.swM = null; return; }
     var mt = m.meta || {}, A = (+mt.stroke_deg > 0 ? +mt.stroke_deg : 30) / 57.2958, Lf = (+mt.dip_deg > 0 ? +mt.dip_deg : 12) / 57.2958;
+    m.spv = m.pts.pivot;
+    if (!p.sg && m.pts.blade) {
+      // 艉櫓兩向划水，沿櫓身轉槳葉。停俥不操舵時將槳葉擱起。
+      var steer = sh.rudder || 0, rowing = Math.abs(sh.power || 0) > .001;
+      var rest = !rowing && Math.abs(steer) < .05;
+      var sweep = A * (steer * .5 + (rowing ? Math.cos(t) : 0));
+      var bladeAxis = norm(sub(m.pts.blade, m.pts.pivot));
+      var feather = rowing ? .24 * Math.sin(t) : 0;
+      m.swM = rest ? rotM([0, 1, 0], .28) : M4.mul(rotM([0, 0, 1], sweep), rotM(bladeAxis, feather));
+      return;
+    }
     var th = -p.sg * A * Math.cos(t), al = p.sg * Lf * Math.max(0, -Math.sin(t));
-    m.spv = m.pts.pivot; m.swM = M4.mul(rotM([0, 0, 1], th), rotM([1, 0, 0], al));
+    m.swM = M4.mul(rotM([0, 0, 1], th), rotM([1, 0, 0], al));
   });
 }
 /** 每座鍋爐現在幾位司爐在崗（還能動、不在走路；40_crew.js stokerCrew 的 c.boil ＝ [鍋爐組, 第幾座]）⇒ Map 'gi,j' → 人數；這艘沒有司爐（sh.stokerWant 0）⇒ null。 */
@@ -611,12 +626,15 @@ var HELM_TQ = DRIVE_CFG.helmTq !== false && Q.get('helmtq') !== '0';
 var HELM_GYR = +DRIVE_CFG.gyr > 0 ? +DRIVE_CFG.gyr : 0.25;
 var DIFF_P0 = +DRIVE_CFG.diffP0 > 0 ? +DRIVE_CFG.diffP0 : 0.5;           // 推力的幾成：比它小 ＝ 停俥那一段
 /** 開戰（driveInit）：舵的清單（見上）。 */
-function helmItems(sh) {
+function helmItems(sh, propulsion) {
   var T = sh.T, M = sh.models;
   var rud = M.filter(function (m) { return m.kind === 'rudder'; }), ops = M.filter(function (m) { return m.kind === 'wheel' || m.kind === 'tiller'; });
   var lks = M.filter(function (m) { var v = (m.meta || {}).steer; return v !== undefined && v !== '' && v !== '0' && v !== 0 && v !== false; });
-  var R = rud.length ? rud.map(function (m) { return { kind: 'rudder', m: m, p: (m.pts['stock-top'] || m.c).slice(), out: m.name }; })
-    : [{ kind: 'rudder', m: null, p: [T.wl0 + 4, T.cy, Math.max(2, T.zw - 15)], out: '船尾（看不見的舵）' }];
+  var R = rud.map(function (m) { return { kind: 'rudder', m: m, p: (m.pts['stock-top'] || m.c).slice(), out: m.name }; });
+  if (!R.length) propulsion.forEach(function (p) {
+    if (p.kind === 'oar' && !p.sg && p.m.pts.blade) R.push({ kind: 'rudder', m: p.m, p: p.m.pts.blade.slice(), scull: p, out: p.out });
+  });
+  if (!R.length) R.push({ kind: 'rudder', m: null, p: [T.wl0 + 4, T.cy, Math.max(2, T.zw - 15)], out: '船尾（看不見的舵）' });
   function named(m, r) { return !!r && (m.name === r || m.path === r || m.name.slice(-r.length - 1) === '/' + r); }
   function bound(L, p) { var B = p.m ? L.filter(function (q) { return named(p.m, (q.meta || {}).rudder); }) : []; return B.length ? B : L.filter(function (q) { return !(q.meta || {}).rudder; }); }
   var W = R.map(function (p) { var v = p.m ? +(p.m.meta || {}).helm_share : NaN; return v > 0 ? v : 1; }), sw = W.reduce(function (a, v) { return a + v; }, 0);
@@ -636,7 +654,7 @@ function helmEff(sh) {
     var fo = p.ops.length ? p.ops.filter(up).length / p.ops.length : 1, fl = p.lks.every(up) ? 1 : 0, ro = p.m ? (up(p.m) ? 1 : 0) : p.ro;   // 操作端並聯（照還在幾成）、舵索串聯（斷一個就傳不過去；⛔ 照比例：兩個導索器打掉一個只掉一半，量過）
     var L = [{ name: '舵令', ok: 1, out: 1 }];
     if (p.ops.length || p.lks.length) L.push({ name: p.ops.concat(p.lks).map(function (m) { return m.name.split('/').pop(); }).join('＋'), ok: 1 - Lw * (1 - fo * fl), out: 0 });
-    L.push({ name: p.out, ok: 1 - Lr * (1 - ro), out: 0 });
+    L.push({ name: p.out, ok: p.scull ? p.scull.ok : 1 - Lr * (1 - ro), out: 0 });
     p.chain = L; p.ok = drvChain(L); e += p.w * p.ok;
   });
   D.effC = e; D.eff = e * playK('helmeff');                            // effC：只看鏈（受損）；eff：乘上娛樂加成（☸ 顯示的、轉向用的）
