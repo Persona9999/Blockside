@@ -1,0 +1,57 @@
+{
+  "order": 610,
+  "ship": {
+    "id": "gozabune",
+    "el": "ship-gozabune",
+    "name": "高松藩御座船",
+    "vxk": "gozabune.vxk",
+    "work": "kiara-gozabune-01m-assembly",
+    "author": "kiara",
+    "idNext": {"anchor": 2, "deck": 4, "ladders": 2, "light": 5, "mast": 2, "model": 32, "oar": 21, "part": 3, "rudder": 2, "ship": 2, "yard": 2},
+    "role": "merchant",
+    "cargoT": 25,
+    "material": "pine",
+    "fireEngine": false,
+    "names": ["高松藩御座船", "飛龍丸", "讚岐丸", "屋島丸", "粟林丸"],
+    "cfg": {"base": 4.5, "agile": 2.6, "upwind": 2.0, "pump": 1.6},
+    "geo": {
+      "spar": [26, 35],
+      "marines": [45, 70],
+      "marineY": 16,
+      "qx": 145,
+      "center": 32,
+      "aim": 28,
+      "aimZ": [8, 180],
+      "deckAim": [25, 49],
+      "rigAim": [50, 180]
+    },
+    "crew": {
+      "officers": 2,
+      "helm": 1,
+      "top": 0,
+      "marines": 0,
+      "marineGap": 5,
+      "monkeys": 0,
+      "hands": 8,
+      "carpenter": 1,
+      "sailmaker": 1,
+      "navigator": 1,
+      "quartermaster": 0,
+      "cook": 0,
+      "surgeon": 0
+    },
+    "floodRim": [[156.5, 46.5, 28], [156.5, 103.5, 28], [210.5, 57.5, 30], [210.5, 92.5, 30]],
+    "gangway": [[156.5, 31.5, 30.5], [156.5, 118.5, 30.5]]
+  },
+  "card": {
+    "tons": 92,
+    "len": 22.7,
+    "guns": 0,
+    "gunTypes": {},
+    "volley": 0,
+    "drive": "oar",
+    "sails": 1,
+    "crew": 34
+  },
+  "lock": "c:d4a24ffed67b1753e94b24ce75bea92aacfbb37b"
+}
