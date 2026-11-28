@@ -1,0 +1,56 @@
+{
+  "order": 600,
+  "ship": {
+    "id": "bezaisen",
+    "el": "ship-bezaisen",
+    "name": "弁才船",
+    "vxk": "bezaisen.vxk",
+    "work": "sirius-bezaisen-01m-assembly",
+    "author": "Sirius",
+    "idNext": {"anchor": 2, "deck": 3, "ladders": 2, "mast": 2, "model": 3, "rudder": 2, "ship": 2, "yard": 2},
+    "role": "merchant",
+    "cargoT": 26,
+    "fireEngine": false,
+    "names": ["弁才船", "瀨戶小廻船"],
+    "cfg": {"pump": 1.2, "agile": 2.2, "upwind": 1.8, "base": 0},
+    "geo": {
+      "aim": 30,
+      "center": 30,
+      "aimZ": [10, 146],
+      "marines": [85, 132],
+      "qx": 8,
+      "deckAim": [25, 33],
+      "marineY": 15,
+      "rigAim": [53, 149],
+      "spar": [12, 30]
+    },
+    "crew": {
+      "cook": 0,
+      "quartermaster": 0,
+      "helm": 1,
+      "officers": 1,
+      "marineGap": 5,
+      "navigator": 0,
+      "top": 0,
+      "monkeys": 0,
+      "carpenter": 1,
+      "sailmaker": 1,
+      "marines": 0,
+      "surgeon": 0,
+      "hands": 8
+    },
+    "floodRim": [[74.5, 39.5, 31], [74.5, 88.5, 31], [146.5, 39.5, 31], [146.5, 88.5, 31]],
+    "gangway": [[121.5, 38.5, 30], [121.5, 90.5, 30]]
+  },
+  "card": {
+    "tons": 66,
+    "len": 19.2,
+    "guns": 0,
+    "gunTypes": {},
+    "volley": 0,
+    "drive": "sail",
+    "sails": 1,
+    "crew": 12
+  },
+  "lock": "c:da3304f74511349cd6cc55ce79899f7100d667ba"
+}
