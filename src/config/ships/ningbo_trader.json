@@ -1,0 +1,57 @@
+{
+  "order": 630,
+  "ship": {
+    "id": "ningbo_trader",
+    "el": "ship-ningbo-trader",
+    "name": "寧波唐船",
+    "vxk": "ningbo_trader.vxk",
+    "work": "sirius-ningbo-trader-01m-assembly",
+    "author": "Sirius",
+    "role": "merchant",
+    "cargoT": 65,
+    "material": "pine",
+    "fireEngine": false,
+    "names": ["寧波唐船"],
+    "cfg": {"base": 0, "agile": 1.9, "upwind": 2, "pump": 1.2},
+    "geo": {
+      "aim": 38,
+      "center": 38,
+      "aimZ": [15, 182],
+      "marines": [110, 171],
+      "marineY": 12,
+      "qx": 16,
+      "deckAim": [36, 45],
+      "rigAim": [50, 198],
+      "spar": [20, 38]
+    },
+    "crew": {
+      "officers": 1,
+      "helm": 0,
+      "top": 0,
+      "marines": 0,
+      "monkeys": 0,
+      "carpenter": 1,
+      "sailmaker": 1,
+      "navigator": 0,
+      "quartermaster": 0,
+      "cook": 0,
+      "surgeon": 0,
+      "marineGap": 5,
+      "hands": 14
+    },
+    "floodRim": [[107.5, 30.5, 44], [107.5, 98.5, 44], [153.5, 30.5, 44], [153.5, 98.5, 44]],
+    "gangway": [[146.5, 32.5, 38], [146.5, 96.5, 38]],
+    "idNext": {"anchor": 2, "deck": 3, "ladders": 2, "mast": 4, "model": 3, "rudder": 2, "ship": 2, "yard": 27}
+  },
+  "card": {
+    "tons": 183,
+    "len": 20.6,
+    "guns": 0,
+    "gunTypes": {},
+    "volley": 0,
+    "drive": "sail",
+    "sails": 3,
+    "crew": 17
+  },
+  "lock": "c:81bd35816e869fc6a55043ebeedca09693882b67"
+}
