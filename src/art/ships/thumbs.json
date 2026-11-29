@@ -1,5 +1,5 @@
 {
- "atlasSHA256": "0755359b82bbadeadde9bb50a7f33aad1a3ca8bd9ea363162d9f8f5ddd3c6842",
+ "atlasSHA256": "af3ce61983ece17fd40c025b55a2f2514cabbbc8457b6dc4e87438e568a1440e",
  "cols": 6,
  "h": 160,
  "icons": {
@@ -207,56 +207,60 @@
    2,
    8
   ],
-  "shachuan": [
+  "setouchi_kohaya": [
    3,
+   8
+  ],
+  "shachuan": [
+   4,
    8
   ],
   "stormkaap": [
-   4,
+   5,
    8
   ],
   "susquehanna": [
-   5,
-   8
+   0,
+   9
   ],
   "swallow": [
-   0,
+   1,
    9
   ],
   "tartane": [
-   1,
+   2,
    9
   ],
   "tekpai": [
-   2,
+   3,
    9
   ],
   "tidegrave": [
-   3,
-   9
-  ],
-  "tower_galata": [
    4,
    9
   ],
-  "tradewind": [
+  "tower_galata": [
    5,
    9
   ],
-  "tridente": [
+  "tradewind": [
    0,
    10
   ],
-  "tungning_trader": [
+  "tridente": [
    1,
    10
   ],
-  "virginia": [
+  "tungning_trader": [
    2,
    10
   ],
-  "zeehaen": [
+  "virginia": [
    3,
+   10
+  ],
+  "zeehaen": [
+   4,
    10
   ]
  },
@@ -315,6 +319,7 @@
    "sanroman": "3df3ffa24ad031a4346c047d7a920bcb6d79bfeb046087ceeefd757d4d75cdf3",
    "sayf": "ec2d56ae79afcbf082cb3bb51cb6aaed1990b996a6f9ac9ddeb8efe35cbcf7e1",
    "sentinel": "b6f5867f8ec23fed500c31b934bdaf9c7143470f489a4c6a2c90be02208d980b",
+   "setouchi_kohaya": "5f17cabac2c11840f6109c08d1470e446b71a3805daec15abf66679991c52564",
    "shachuan": "a765937e790748843129aef241945ad60f04f3eedf97614f1480ff24510630b0",
    "stormkaap": "8461eedaf129b368ab126757a6a3c5d2cdfc2976c13dbd20c756a302207ddaf6",
    "susquehanna": "dc8a4461c69de1ff3c450d52a1d7b33298b1550522293112f972bb1c77d8c4cb",

@@ -1,0 +1,57 @@
+{
+  "order": 640,
+  "ship": {
+    "id": "setouchi_kohaya",
+    "el": "ship-setouchi-kohaya",
+    "name": "瀨戶內小早",
+    "vxk": "setouchi_kohaya.vxk",
+    "work": "sirius-setouchi-kohaya-01m-assembly",
+    "author": "Sirius",
+    "role": "merchant",
+    "cargoT": 2,
+    "material": "pine",
+    "fireEngine": false,
+    "names": ["瀨戶內小早"],
+    "cfg": {"base": 4.8, "agile": 2.7, "upwind": 2, "pump": 1},
+    "geo": {
+      "aim": 15,
+      "center": 16,
+      "aimZ": [3, 88],
+      "deckAim": [14, 21],
+      "marines": [34, 54],
+      "marineY": 5,
+      "qx": 22,
+      "rigAim": [34, 87],
+      "spar": [10, 20]
+    },
+    "crew": {
+      "officers": 1,
+      "helm": 0,
+      "top": 0,
+      "marines": 0,
+      "monkeys": 0,
+      "carpenter": 1,
+      "sailmaker": 1,
+      "navigator": 0,
+      "quartermaster": 0,
+      "cook": 0,
+      "surgeon": 0,
+      "marineGap": 5,
+      "hands": 2
+    },
+    "floodRim": [[51.5, 43.5, 18], [51.5, 73.5, 18], [89.5, 44.5, 18], [89.5, 72.5, 18]],
+    "gangway": [[119.5, 49.5, 15], [119.5, 67.5, 15]],
+    "idNext": {"anchor": 2, "deck": 2, "mast": 2, "model": 3, "oar": 33, "rudder": 2, "ship": 2, "yard": 2}
+  },
+  "card": {
+    "tons": 13,
+    "len": 11.6,
+    "guns": 0,
+    "gunTypes": {},
+    "volley": 0,
+    "drive": "oar",
+    "sails": 1,
+    "crew": 37
+  },
+  "lock": "c:7d653ffb0af73605114e1a8fa658c9f3c5e1d19a"
+}
