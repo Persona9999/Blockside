@@ -896,19 +896,36 @@ function furlFrozen(sh, c, out) {
   return out;
 }
 /** 收好的那一捲哪幾點不畫（Tim 2026-10-16 截圖：「且會浮空」—— 收著的帆不會因為帆桁、桅被打掉而算掉了（32_hull.js：收著的帆不怕），那一捲照畫在原處）：
- *  每一點往它的收攏點收（綁點自己 ＝ 自己）；那個綁點靠的東西（格、繩、帆桁）不在了 ⇒ 那一點不畫（碰到它的三角形不畫）。帆的破洞照舊不畫。null ＝ 全畫。 */
+ *  每一點往它的收攏點收（綁點自己 ＝ 自己）；那個綁點靠的東西（格、繩、帆桁）不在了 ⇒ 那一點不畫（碰到它的三角形不畫）。帆的破洞照舊不畫。null ＝ 全畫。
+ *  每一格每面收著的帆都問一次（11_rig_gpu.js sailBuf）⇒ 不逐點拼鍵（TASK-1424：4v4 海戰佔 2.6%）：模板先算好每一點靠哪一個（格、繩、帆桁）（furlPairs），
+ *  這一格只問那幾個還在不在；都在、也沒破洞 ⇒ 不走每一點、直接全畫。 */
 function furlLost(sh, s, c) {
-  var T = c.T, g = furlGath(T, sh), out = null, ok = {};
-  for (var i = 0; i < T.n; i++) if (furlPtLost(sh, s, c, g, i, ok)) (out || (out = new Uint8Array(T.n)))[i] = 1;
+  var T = c.T; furlGath(T, sh); furlPairs(T);
+  var pk = T.fpk, pi = T.fpi, bad = null, tv = c.torn && c.tv, out = null, i;
+  for (i = 0; i < pk.length; i += 2) if (!holds(sh, s, pk[i], pk[i + 1])) (bad || (bad = new Uint8Array(pk.length / 2)))[i / 2] = 1;
+  if (!bad && !tv) return null;
+  for (i = 0; i < T.n; i++) if (tv && tv[i] || bad && pi[i] >= 0 && bad[pi[i]]) (out || (out = new Uint8Array(T.n)))[i] = 1;
   return out;
 }
-/** 收好的那一捲第 i 點不畫嗎（furlLost 的每一點；furlCut 只問帆腳那幾點）。g ＝ furlGath；ok ＝ 同一輪「綁點靠的東西還在嗎」的快取。 */
+/** 模板的收攏綁點表（furlGath 之後；模板共用、算一次）：T.fpi[i] ＝ 第 i 點靠的是 T.fpk 的第幾組（−1 ＝ 不靠東西）、T.fpk ＝ [hk, hv, …] 不重複的那幾組。 */
+function furlPairs(T) {
+  if (T.fpi) return;
+  var g = T.fg, pi = new Int32Array(T.n).fill(-1), pk = [], at = {};
+  for (var i = 0; i < T.n; i++) {
+    var a = T.hk[i] && !T.fmv[i] ? i : g[i]; if (a < 0) continue;
+    var key = T.hk[a] + ':' + T.hv[a]; if (!(key in at)) { at[key] = pk.length / 2; pk.push(T.hk[a], T.hv[a]); }
+    pi[i] = at[key];
+  }
+  T.fpk = pk; T.fpi = pi;
+}
+/** 收好的那一捲第 i 點不畫嗎（furlCut 只問帆腳那幾點）。g ＝ furlGath；ok ＝ 同一輪「綁點靠的東西還在嗎」的快取（照 furlPairs 的組號）。 */
 function furlPtLost(sh, s, c, g, i, ok) {
-  var T = c.T, a = T.hk[i] && !T.fmv[i] ? i : g[i];
+  var T = c.T;
   if (c.torn && c.tv && c.tv[i]) return true;
-  if (a < 0) return false;
-  var key = T.hk[a] + ':' + T.hv[a]; if (!(key in ok)) ok[key] = holds(sh, s, T.hk[a], T.hv[a]);
-  return !ok[key];
+  furlPairs(T);
+  var p = T.fpi[i]; if (p < 0) return false;
+  if (!(p in ok)) ok[p] = holds(sh, s, T.fpk[p * 2], T.fpk[p * 2 + 1]);
+  return !ok[p];
 }
 // 帆腳跟 sheet 連動（Tim 2026-10-16：「帆跟纜線綁在一起時 物理是否可以連動 目前好像是一起固定在空中的固定點」）：
 //   帆腳（furlGath 的 T.clew）不再釘在作品的位置：交給布的物理，只多一條「離 sheet 另一端（綁甲板、下一根帆桁）不超過作品那一刻的距離」⇒ 被風吹得動、被繩拉住。

@@ -43,13 +43,25 @@ function helmAspect(sh) {
   return pe > 0 && pe > ab ? (pb >= pa ? 'B' : 'A') : 'side';
 }
 /** asp 方向的武器打得到多遠（m）：對得到的砲照有效射程由遠到近排、累計到一半火力的那一門的射程；一門都沒有 ⇒ Infinity（不限）。 */
+//   艦長每一步都問好幾次（TASK-1424：4v4 海戰佔 2%）⇒ 不變的那一半先排好：每艘、每個方向「對得到的砲照射程由遠到近」一份（helmAspList；砲的射界、砲種、射程開戰後不變；
+//   迴旋砲、砲塔 g.mt 一律算對得到）；每次只照這份走「還在不在、火力多少」（砲班會變）。跟以前一樣的穩定排序 ⇒ 挑出來的那一門一樣。
 function helmAspectR(sh, asp) {
-  var a = HELM_ASP[asp], L = [], tot = 0;
-  sh.guns.forEach(function (g) { if (g.alive && helmCovers(g, a) && GUNS[g.type]) { var w = helmGunW(g); L.push([HELM_EFF_R * gunMaxR(GUNS[g.type]), w]); tot += w; } });
-  if (!L.length || !(tot > 0)) return Infinity;
-  L.sort(function (x, y) { return y[0] - x[0]; });
-  for (var i = 0, c = 0; i < L.length; i++) { c += L[i][1]; if (c >= 0.5 * tot) return L[i][0]; }
-  return L[L.length - 1][0];
+  var L = helmAspList(sh, asp), W = HELM_W.length >= L.length ? HELM_W : (HELM_W = new Float64Array(L.length * 2)), tot = 0, i, c;
+  for (i = 0; i < L.length; i += 2) { W[i] = L[i].alive ? helmGunW(L[i]) : -1; if (W[i] !== W[i]) return Infinity; if (W[i] >= 0) tot += W[i]; }   // NaN ⇒ 跟以前一樣（總和 NaN ⇒ 不限）
+  if (!(tot > 0)) return Infinity;
+  var last = Infinity;
+  for (i = 0, c = 0; i < L.length; i += 2) { if (W[i] < 0) continue; c += W[i]; last = L[i + 1]; if (c >= 0.5 * tot) return last; }
+  return last;
+}
+var HELM_W = new Float64Array(64);                                     // helmAspectR 這一次每一門的火力（暫存；−1 ＝ 不在了）
+/** sh 的 asp 方向對得到的砲 ⇒ [砲, 有效射程, …]（射程由遠到近，同射程照砲的順序）；砲換了（sh.guns 換了一份或長度變了）⇒ 重排。 */
+function helmAspList(sh, asp) {
+  var K = sh.helmAsp; if (!K || K.guns !== sh.guns || K.n !== sh.guns.length) K = sh.helmAsp = { guns: sh.guns, n: sh.guns.length };
+  if (K[asp]) return K[asp];
+  var a = HELM_ASP[asp], L = [];
+  sh.guns.forEach(function (g) { if (helmCovers(g, a) && GUNS[g.type]) L.push([g, HELM_EFF_R * gunMaxR(GUNS[g.type])]); });
+  L.sort(function (x, y) { return y[1] - x[1]; });
+  return (K[asp] = [].concat.apply([], L));
 }
 /** 艦長的交戰距離（m）：開局距離 × range（被壓制 ⇒ 再 × evadeR，拉開的時候不照武器）；不超過要對敵的那個方向的武器打得到的距離。noEv：不算拉開（砲長的命令用）。 */
 function helmRange(sh, st, noEv) {

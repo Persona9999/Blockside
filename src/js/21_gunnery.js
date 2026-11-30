@@ -208,11 +208,15 @@ function gunAxis(sh, g) {
   var a = M4.dir(sh.M, g.ax[0], g.ax[1], 0);
   return norm([a[0], 0, a[2]]);
 }
-/** 這門砲對不對得到 w：從砲口量，跟它的砲軸夾角 < 0.45 rad（砲門 ±26°）。 */
+/** 這門砲對不對得到 w：從砲口量，跟它的砲軸夾角 < 0.45 rad（砲門 ±26°）。g.cone：砲塔的砲管射界（gunMountInit）；一般的砲沒有 ⇒ 砲門 ±26°。
+ *  每一步每門砲對每個目標都問（TASK-1424：4v4 海戰佔 4.2%）⇒ 不配陣列、不算角度：水平面上「砲口到 w」跟砲軸（同 gunAxis：M4.dir 的 x、z）的內積
+ *  ＞ cos(射界) × 兩個長度 ⇔ 夾角 < 射界（射界 ≤ π；cos 每門砲算一次記在 g.coneC）。跟以前照 atan2 算的只差在剛好壓線的那一點。 */
 function bears(sh, g, w) {
-  var m = M4.pt(sh.M, g.muz[0], g.muz[1], g.muz[2]), ax = gunAxis(sh, g);
-  var a = Math.atan2(w[2] - m[2], w[0] - m[0]) - Math.atan2(ax[2], ax[0]);
-  return Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < (g.cone || 0.45);   // g.cone：砲塔的砲管射界（gunMountInit）；一般的砲沒有 ⇒ 砲門 ±26°
+  var M = sh.M, u = g.muz, v = g.ax, cone = g.cone || 0.45;
+  if (g.coneK !== cone) { g.coneK = cone; g.coneC = Math.cos(Math.min(cone, Math.PI)); }
+  var dx = w[0] - (M[0] * u[0] + M[4] * u[1] + M[8] * u[2] + M[12]), dz = w[2] - (M[2] * u[0] + M[6] * u[1] + M[10] * u[2] + M[14]);
+  var ax = M[0] * v[0] + M[4] * v[1], az = M[2] * v[0] + M[6] * v[1], dot = dx * ax + dz * az;
+  return cone >= Math.PI || dot > g.coneC * Math.sqrt((dx * dx + dz * dz) * (ax * ax + az * az));
 }
 // ───────────────────────── 砲的迴旋與砲塔（TASK-0626；Tim 2026-10-15：「有辦法讓炮能迴旋嗎(之後可以支援砲塔)」「一般炮預設固定就好(效能&避免穿模考量)」）─────────────────────────
 // 照砲模型的 meta（沒有 ⇒ 固定、一行都不多算）：

@@ -478,14 +478,15 @@ function shipRiseBuildLineGpu(lineSegs) {
 
 function shipRiseBuildTubeGpu(tubeEntries) {
   if (!tubeEntries.length || typeof ropeTube !== 'function') return null;
-  var TB = [], steps = [];
-  for (var i = 0; i < tubeEntries.length; i++) {
+  var steps = [], need = 0, o = 0, i;                                     // ropeTube 直接寫進 Float32Array（11_rig_gpu.js；TASK-1424）：先數要幾個 float
+  for (i = 0; i < tubeEntries.length; i++) need += Math.max(0, tubeEntries[i].pts.length / 3 - 1) * ROPE_TUBE_SIDES * 36;
+  if (!need) return null;
+  var data = new Float32Array(need);
+  for (i = 0; i < tubeEntries.length; i++) {
     var r = tubeEntries[i];
-    ropeTube(TB, r.pts, r.col, r.w);
-    steps.push({ thr: r.thr, count: TB.length / 6 });
+    o = ropeTube(data, o, r.pts, r.col, r.w);
+    steps.push({ thr: r.thr, count: o / 6 });
   }
-  if (!TB.length) return null;
-  var data = new Float32Array(TB);
   var up = upload(null, data, 6, [[0, 3, 0], [2, 3, 3]]);
   return { vao: up.vao, vbo: up.vbo, steps: steps, total: up.n };
 }
