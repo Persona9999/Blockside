@@ -169,9 +169,33 @@ var SEA_RAG = [5, 0.5, 1.0];                                           // 岸線
 var SEA_SURF = [24, 7.1, 120];                                         // 碎浪：波長（m；近岸淺水 ≈ 週期 × √(g·1.5 m)）、週期（s；主浪 7.1）、離岸幾公尺內有
 // 不卡畫面的著色器（TASK-0816）：KHR_parallel_shader_compile ⇒ 先送出編譯、連結（glProgStart），每格問好了沒（glProgReady），好了才拿（glProgEnd：跟 VK.compile 一樣的 { prog, u }、編不過照樣丟錯）。
 //   以前第一次畫城鎮時一口氣編 5 支、等到編完（VK.compile 問 COMPILE_STATUS ⇒ 主執行緒等驅動）：皇家港外進航海 +4.6 秒那一格 633 ms。沒有這個擴充 ⇒ glProgReady 一律 true（照舊等）。
+// 地球弧度（TASK-1428；Tim 2026-11-30「先嘗試把Blockside的海面改成有地球弧度的看看吧」）：只改畫面 —— 每一支頂點著色器輸出的位置照「離世界原點（開戰位置）的水平距離」
+//   往下壓 d² ÷ 2R（拋物線；300 km 內跟球面差不到 0.1%）。海、地形、船、帆、船員、效果、城鎮、樹同一個式子 ⇒ 船的水線、岸線彼此對得上（1 km 8 cm、6 km 2.8 m、20 km 31 m）。
+//   模擬（seaH、bedHgt、浮力、砲彈）一位元不動 ⇒ 戰局跟沒開一樣；光照、霧、陰影的比較照沒壓的世界座標算（vW 不動），只有 gl_Position 壓。
+//   做法：編譯時把頂點著色器裡的「uVP * X」改成「uVP * curvW(X)」（curvVS）；反射那一趟（60_render.js reflPass：鏡頭對 y ＝ 0 鏡射）uCurvM ＝ 1 反過來壓 ⇒ 倒影對著彎下去的海面。
+//   ⛔ 不烤進地形、不進 seaH：地形高度在很多地方跟 0 比（陸地、沙灘、白沫、城鎮、樹、陰影的地面），烤進去之後離原點遠的地方全部判錯（TASK-1428 留言）。
+//   看得到它：鏡頭高 ⇒ 遠平面拉到地平線（03_camera.js camNF）、遠海畫到遠平面（63_bed_gl.js bedSeaDraw）、天的地平線照鏡頭高度往下沉（sky 的 uDip）、滾輪拉到 40 km。
+//   ?curve=1 開；沒開 ⇒ 著色器原文、鏡頭、遠海一律照以前（逐位元組相同）。
+var CURV_R = 6371008.8, CURV_K = Q.get('curve') === '1' ? 1 / (2 * CURV_R) : 0, CURV_FAR = 800000;
+function curvH(x, z) { return -CURV_K * (x * x + z * z); }
+/** 頂點著色器原文 ⇒ 加上弧度（沒開 ⇒ 原文）：每個「uVP *」後面的運算元（識別字＋括號、或一整對括號）包進 curvW(…)。 */
+function curvVS(vs) {
+  if (!CURV_K || vs.indexOf('uVP') < 0) return vs;
+  var out = '', i = 0, re = /uVP\s*\*\s*/g, m;
+  while ((m = re.exec(vs))) {
+    var j = m.index + m[0].length, k = j;
+    while (k < vs.length && /[A-Za-z0-9_.]/.test(vs[k])) k++;
+    if (vs[k] === '(') { var dp = 0; do { if (vs[k] === '(') dp++; else if (vs[k] === ')') dp--; k++; } while (k < vs.length && dp > 0); }
+    if (k === j) continue;
+    out += vs.slice(i, j) + 'curvW(' + vs.slice(j, k) + ')'; i = k; re.lastIndex = k;
+  }
+  out += vs.slice(i);
+  var e = out.indexOf('\n') + 1;
+  return out.slice(0, e) + 'uniform float uCurvM;\nvec4 curvW(vec4 w){ vec2 q = w.xz / w.w; return vec4(w.x, w.y - ' + (CURV_K).toPrecision(9) + ' * (1.0 - 2.0 * uCurvM) * dot(q, q) * w.w, w.z, w.w); }\n' + out.slice(e);
+}
 var GL_PAR = gl && gl.getExtension('KHR_parallel_shader_compile');
 function glProgStart(vs, fs) {
-  var p = gl.createProgram(), S = [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].map(function (a) { var s = gl.createShader(a[0]); gl.shaderSource(s, a[1]); gl.compileShader(s); gl.attachShader(p, s); return s; });
+  var p = gl.createProgram(), S = [[gl.VERTEX_SHADER, curvVS(vs)], [gl.FRAGMENT_SHADER, fs]].map(function (a) { var s = gl.createShader(a[0]); gl.shaderSource(s, a[1]); gl.compileShader(s); gl.attachShader(p, s); return s; });
   gl.linkProgram(p); return { p: p, S: S, src: [vs, fs] };
 }
 function glProgReady(J) { return !GL_PAR || gl.getProgramParameter(J.p, GL_PAR.COMPLETION_STATUS_KHR); }
@@ -196,7 +220,7 @@ function glProgTry(vs, fs) { var k = vs + '\u0000' + fs, J = glWarm(vs, fs); if 
     var k = vs + '\u0000' + fs, J = GL_WARM[k];
     if (J) { delete GL_WARM[k]; return glProgEnd(J); }
     if (GL_BATCH && GL_PAR) { var o = { prog: null, u: null }; GL_BATCH.push([glProgStart(vs, fs), o]); return o; }
-    return c0(g, vs, fs);
+    return c0(g, curvVS(vs), fs);
   };
 })();
 // 陰影（畫質；60_render.js shadowPass）：照鏡頭切成幾段距離（cascade，Tim 2026-10-20「改用其他遊戲常見的 shadow cascades 取代每艘船自己的陰影(且陸地也吃得到)」「基於Camera配置陰影」）：
@@ -401,7 +425,7 @@ function programs() {
     '#version 300 es\nprecision highp float; in vec3 vW; in float vK; uniform vec3 uEye,uSun,uFog,uSky,uGround; uniform float uFogD,uDet,uAn,uNzP,uReflOn,uRefr,uFoam,uRefrD,uRefrK,uBedOn,uEdge,uDbgM; uniform vec2 uView; uniform vec4 uSw,uBedR,uShoreR; uniform sampler2D uRefl,uScene,uSceneD,uBedT,uShoreT; out vec4 o;\n' + SEA_GLSL + SHADOW_GLSL + BED_DRY_GLSL + BED_WALL_GLSL + BED_SHORE_GLSL +
     // 反射（uReflOn）：RT.R 是鏡像過來的船，照螢幕座標＋法線擾動讀，沒畫到的地方（a ＝ 0）照舊是天空。
     // 折射（uRefr）：0 不透明、1 半透明（底下的照舊混進來）、2 讀 RT.B（畫海之前的場景）：照法線擾動、照水的厚度（兩個深度相減）吸收成海的顏色。
-    'float linZ(float d){ float z=d*2.0-1.0; return 5000.0/(5000.5-z*4999.5); }\n' +
+    (CURV_K ? 'uniform vec2 uNF; float linZ(float d){ float z=d*2.0-1.0; return 2.0*uNF.x*uNF.y/(uNF.y+uNF.x-z*(uNF.y-uNF.x)); }\n' : 'float linZ(float d){ float z=d*2.0-1.0; return 5000.0/(5000.5-z*4999.5); }\n') +
     // 船艙裡不畫海（HULL_GLSL）：海面那一點落在原本船殼的外形裡 ⇒ 丟掉
     HULL_GLSL +
     // 細浪（只在畫面）：uDet 道，波長從 7 m 往下每道 ×0.8 再亂一點、方向在風向 ±70° 亂撒、相位亂撒（雜湊，不抽亂數）⇒ 不成整數比、不會一格一格重複；
@@ -537,11 +561,11 @@ function programs() {
   P.sky = VK.compile(gl,
     '#version 300 es\nlayout(location=0) in vec2 aP; uniform mat4 uInv; out vec3 vD; void main(){ vec4 a=uInv*vec4(aP,1.0,1.0); vD=a.xyz/a.w; gl_Position=vec4(aP,0.9999,1.0); }\n',
     '#version 300 es\nprecision highp float; in vec3 vD; uniform vec3 uEye,uSun,uFog,uSky,uSunC; uniform float uNight; out vec4 o;\n' +
-    'void main(){ vec3 d=normalize(vD-uEye); float h=clamp(d.y,0.0,1.0); vec3 c=mix(uFog,uSky,pow(h,0.55)); float s=max(dot(d,uSun),0.0);\n' +
+    (CURV_K ? 'uniform float uDip;\n' : '') + 'void main(){ vec3 d=normalize(vD-uEye); float h=clamp(d.y' + (CURV_K ? '+uDip' : '') + ',0.0,1.0); vec3 c=mix(uFog,uSky,pow(h,0.55)); float s=max(dot(d,uSun),0.0);\n' +
     ' c+=uSunC*(pow(s,600.0)*3.0+pow(s,12.0)*0.18);\n' +
     // 星星（世界時間的夜晚，08_weather.js TOD_NIGHT）：方向切成 420 格一點、千分之二點五的格子有一顆，亮度不一；貼近地平線淡掉
     ' if(uNight>0.01&&d.y>0.0){ float r=fract(sin(dot(floor(d*420.0),vec3(12.9898,78.233,37.719)))*43758.5453); c+=vec3(0.9,0.92,1.0)*step(0.9975,r)*(0.4+0.6*fract(r*977.0))*uNight*smoothstep(0.0,0.25,d.y); }\n' +
-    ' if(d.y<0.0) c=uFog; o=vec4(c,1.0); }\n');
+    ' if(d.y<' + (CURV_K ? '-uDip' : '0.0') + ') c=uFog; o=vec4(c,1.0); }\n');
   // 破洞底下的海（TASK-0643；Tim 2026-10-16「船如果被打穿甲板跟船殼 因為海面在船範圍內被Clipping 會導致破洞可以直接看到空氣」）：
   //   海在原本的船殼外形裡一律丟掉（hullHit：船艙裡不要看起來積了一層水）⇒ 船底被打穿時，從洞往下看什麼都沒打到 ⇒ 以前看到天空在地平線以下的霧色（淺灰白）。
   //   這一趟畫在海之後（60_render.js abyssDraw）：全螢幕一個三角形、深度 0.9999、深度測試 LESS ⇒ 只落在深度還是清空值（什麼都沒畫到：海、船、天空都沒寫深度的地方）的像素；
@@ -579,6 +603,9 @@ function setCommon(p) {
   if (u.uVx) { if (VX) gl.uniform4f(u.uVx, VX.D, VX.rc2, VX.rv, VX.V); else gl.uniform4f(u.uVx, 0, 1, 1, 0); }   // 大漩渦（08_sea.js VX）：D ＝ 0 ⇒ 沒有
   if (u.uVe) { if (VX) gl.uniform2f(u.uVe, VX.De, VX.re2); else gl.uniform2f(u.uVe, 0, 1); }   // 眼的喉部（深度、半徑²）
   if (u.uClip) gl.uniform1f(u.uClip, PASS.clip);
+  if (u.uCurvM) gl.uniform1f(u.uCurvM, PASS.mir ? 1 : 0);              // 地球弧度（上面 curvVS）：反射那一趟反過來壓
+  if (u.uNF) gl.uniform2fv(u.uNF, CAM.nf || [0.5, 5000]);               // 這一格的近、遠平面（03_camera.js camNF；海的折射照它換線性深度）
+  if (u.uDip) gl.uniform1f(u.uDip, Math.sqrt(4 * CURV_K * Math.max(0, CAM.eye[1])));   // 地平線往下沉多少（sin；√(2h ÷ R)）
   if (u.uCutT) gl.uniform1i(u.uCutT, 8);                       // 剖面的切高貼圖（74_cutaway.js）：固定第 8 號
   if (u.uMdlT) gl.uniform1i(u.uMdlT, 18);                      // 外殼式的貼圖陣列（62_shell.js SHELLT）：固定第 18 號
   if (u.uBkK) gl.uniform3fv(u.uBkK, todBakeK());                  // 遠景貼圖的光照倍數（08_weather.js todBakeK：世界時間的夜晚只剩月光；沒開 ⇒ 1）

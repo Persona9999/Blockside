@@ -57,6 +57,11 @@ function camUpdate(dt) {
 //   跟轉場同一個做法：只換畫面用的眼睛與矩陣，平常的鏡頭照樣每格算（trSave 下一格換回來）⇒ 切回航海就是切過去之前的樣子。
 //   CAM.chart ＝ { H（要的高度 m）, h（現在的高度，往 H 慢慢靠）, pan, s（0 ⇒ 1 拉上去的進度）, out（往回降；降完 CAM.chart ＝ null）}。
 var CAM_CHART_T = 0.6;                                                    // 拉上去／降回來幾秒
+/** 這一格的近、遠平面（地球弧度開著才變；01_gl.js CURV_K）：遠平面拉到地平線（√(2Rh) × 1.1 ＋ 2 km，最多 CURV_FAR）、近平面跟著高度退 ⇒ 記在 CAM.nf（海的折射照它換線性深度）。 */
+function camNF(n, f, y) {
+  if (CURV_K) { n = Math.max(n, y / 1000); f = Math.max(f, Math.min(CURV_FAR, 1.1 * Math.sqrt(2 * CURV_R * Math.max(1, y)) + 2000)); }
+  CAM.nf = [n, f]; return CAM.nf;
+}
 function camChart(dt) {
   var C = CAM.chart, me = SHIPS[PLAYER_I];
   C.s = Math.max(0, Math.min(1, C.s + (C.out ? -1 : 1) * Math.min(dt, 0.05) / CAM_CHART_T));
@@ -71,7 +76,7 @@ function camChart(dt) {
   if (s > 0.999) { eye[0] = c[0]; eye[2] = c[2] + 0.01; }
   CAM.fogK = 1 - s * (1 - Math.min(1, 0.3 / (0.0016 * eye[1])));        // 拉高時霧淡掉（同 camTrans）
   CAM.trSave = [CAM.eye, CAM.look]; CAM.eye = eye; CAM.look = look;
-  var proj = M4.persp(0.9, CAM.w / CAM.h, Math.max(0.5, eye[1] / 1000), Math.max(5000, eye[1] * 1.5));   // 近平面跟著高度退（⛔ 0.5 配十幾公里的遠平面 ⇒ 深度不夠分）
+  var nf = camNF(Math.max(0.5, eye[1] / 1000), Math.max(5000, eye[1] * 1.5), eye[1]), proj = M4.persp(0.9, CAM.w / CAM.h, nf[0], nf[1]);   // 近平面跟著高度退（⛔ 0.5 配十幾公里的遠平面 ⇒ 深度不夠分）
   CAM.vp = M4.mul(proj, M4.lookAt(eye, look, up)); CAM.inv = M4.inv(CAM.vp);
 }
 /** 開／關／改海圖鏡頭（63_chart.js）：o ＝ { H } 開（或改高度）；'out' 慢慢降回去；null 立刻關（換模式、轉場、第一人稱）。 */
@@ -104,7 +109,7 @@ function camTrans(dt) {
   if (s > 0.999) { eye[0] = c[0]; eye[2] = c[2] + 0.01; }
   CAM.fogK = 1 - s * (1 - Math.min(1, 0.3 / (0.0016 * T.H)));           // 拉高時霧淡掉：正上方時從那個高度往下看大約剩兩成五（照原本的霧，1,200 m 就八成五是霧，看不到海）
   CAM.trSave = [CAM.eye, CAM.look]; CAM.eye = eye; CAM.look = look;
-  var proj = M4.persp(0.9, CAM.w / CAM.h, 0.5, Math.max(5000, T.H * 1.5));
+  var nf = camNF(0.5, Math.max(5000, T.H * 1.5), eye[1]), proj = M4.persp(0.9, CAM.w / CAM.h, nf[0], nf[1]);
   CAM.vp = M4.mul(proj, M4.lookAt(eye, look, up)); CAM.inv = M4.inv(CAM.vp);
   if (T.t >= T.dur && !T.hold) {
     if (T.dir === 'in') { CAM.tr = null; CAM.fogK = 1; $('stage').classList.remove('trans'); }
@@ -139,7 +144,7 @@ function camMove(dt) {
     camBed(e4);
     var k4 = CAM.snap ? 1 : 1 - Math.exp(-dt * 4); CAM.snap = false;
     CAM.eye = camBed(lerp3(CAM.eye, e4, k4)); CAM.look = lerp3(CAM.look || t4, t4, k4); CAM.trMe = CAM.trYaw = null;
-    var pr4 = M4.persp(0.9, CAM.w / CAM.h, 0.5, 5000); CAM.vp = M4.mul(pr4, M4.lookAt(CAM.eye, CAM.look, [0, 1, 0])); CAM.inv = M4.inv(CAM.vp);
+    var nf4 = camNF(0.5, 5000, CAM.eye[1]), pr4 = M4.persp(0.9, CAM.w / CAM.h, nf4[0], nf4[1]); CAM.vp = M4.mul(pr4, M4.lookAt(CAM.eye, CAM.look, [0, 1, 0])); CAM.inv = M4.inv(CAM.vp);
     return;
   }
   // 鏡頭跟船（預設；V 關掉 ⇒ 固定在世界上）：跟著那艘移動、旋轉 —— 拖曳改的是相對船頭的角度、偏移與遠近。
@@ -174,7 +179,8 @@ function camMove(dt) {
     var k = CAM.snap ? 1 : 1 - Math.exp(-dt * 6); CAM.snap = false;
     CAM.eye = camBed(lerp3(CAM.eye, eye, k)); CAM.look = lerp3(CAM.look || tgt, tgt, k);
   }
-  var proj = M4.persp(0.9, CAM.w / CAM.h, 0.5, 5000), view = M4.lookAt(CAM.eye, CAM.look, [0, 1, 0]);
+  if (CURV_K) CAM.fogK = Math.min(1, 187.5 / Math.max(1, CAM.eye[1]));   // 地球弧度開著：鏡頭拉高時霧淡掉（同 camTrans 的式子）⇒ 看得到地平線
+  var nf = camNF(0.5, 5000, CAM.eye[1]), proj = M4.persp(0.9, CAM.w / CAM.h, nf[0], nf[1]), view = M4.lookAt(CAM.eye, CAM.look, [0, 1, 0]);
   CAM.vp = M4.mul(proj, view); CAM.inv = M4.inv(CAM.vp);
 }
 // 追砲彈（mode 1；Tim 2026-10-13）：只追我艦打的（觀戰也是）；追著的那顆打中或落水才換（落點停 1.2 秒，CAM.hold）。

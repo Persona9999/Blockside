@@ -1097,6 +1097,7 @@ function bedWaterDraw() {
 //   只在鏡頭高於 BEDSEA_H（3 km）畫：3 km 以下畫面四角都在網格裡（16:9 ⇒ 0.99 × 高度），本來就被蓋住 ⇒ 關掉不會跳。平常的海戰鏡頭不會到這麼高。
 var BEDSEA = { prog: null, vao: null, u: null, col: [0.11, 0.25, 0.31] }, BEDSEA_H = 3000;
 function bedSeaDraw() {
+  if (CURV_K) { bedSeaCurv(); return; }
   if (!BED || !BED.A || CAM.eye[1] < BEDSEA_H) return;
   var S = BEDSEA;
   if (!S.prog) {
@@ -1116,6 +1117,32 @@ function bedSeaDraw() {
   gl.depthFunc(gl.LESS);                                                 // 剩下網格外緣那 1 m 的重疊：跟網格同深度時讓網格（⛔ LEQUAL ⇒ 同深度時遠海蓋上去）
   gl.bindVertexArray(S.vao); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.bindVertexArray(null);
   gl.depthFunc(gl.LEQUAL);                                               // 這一趟的其他畫法照 LEQUAL（60_render.js abyssDraw 收尾設的）
+  if (cf) gl.enable(gl.CULL_FACE);
+}
+/** 地球弧度開著的遠海（01_gl.js CURV_K）：遠平面比海面網格遠就畫（沒有海圖也畫）；同心圓 48 圈 × 128 段、半徑 ＝ 遠平面 ⇒ 頂點照 curvW 彎下去、地平線那一圈沉到地平線底下。
+ *  其他同上面那一片：網格蓋得到的地方不畫、低於海平面的乾地丟掉、同一套霧。 */
+function bedSeaCurv() {
+  var far = CAM.nf ? CAM.nf[1] : 5000; if (far <= SEA_R * 0.95) return;
+  var S = BEDSEA;
+  if (!S.progC) {
+    S.progC = VK.compile(gl,
+      '#version 300 es\nlayout(location=0) in vec2 aP; uniform mat4 uVP; uniform vec3 uEye; uniform float uR; out vec3 vW; void main(){ vW=vec3(uEye.x+aP.x*uR,-0.5,uEye.z+aP.y*uR); gl_Position=uVP*vec4(vW,1.0); }\n',
+      '#version 300 es\nprecision highp float; in vec3 vW; uniform vec3 uEye,uFog,uCol,uIn; uniform float uFogD; out vec4 o;\n' + BED_DRY_GLSL +
+      'void main(){ if(length(vW.xz-uIn.xy)<uIn.z) discard; if(bedDry(vW.xz)) discard; float fd=length(vW-uEye); o=vec4(mix(uCol,uFog,1.0-exp(-fd*uFogD))+(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))))-0.5)/255.0,1.0); }\n');
+    var NR = 48, NS = 128, V = [], I = [], i, j;
+    for (i = 0; i <= NR; i++) { var r = i ? Math.pow(i / NR, 2) : 0; for (j = 0; j < NS; j++) { var a = j / NS * 2 * Math.PI; V.push(Math.cos(a) * r, Math.sin(a) * r); } }
+    for (i = 0; i < NR; i++) for (j = 0; j < NS; j++) { var a0 = i * NS + j, a1 = i * NS + (j + 1) % NS; I.push(a0, a0 + NS, a1, a1, a0 + NS, a1 + NS); }
+    S.vaoC = gl.createVertexArray(); var vb = gl.createBuffer(), ib = gl.createBuffer();
+    gl.bindVertexArray(S.vaoC); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(V), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(I), gl.STATIC_DRAW); gl.bindVertexArray(null); S.nC = I.length;
+  }
+  var cf = gl.isEnabled(gl.CULL_FACE); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
+  gl.useProgram(S.progC.prog); setCommon(S.progC); gl.uniform3fv(S.progC.u.uCol, S.col); gl.uniform1f(S.progC.u.uR, far); bedDryU(S.progC.u);
+  gl.uniform3f(S.progC.u.uIn, SEAG ? SEAG.c[0] : 0, SEAG ? SEAG.c[1] : 0, SEAG ? SEAG.rIn - 1 : -1);
+  gl.depthFunc(gl.LESS);
+  gl.bindVertexArray(S.vaoC); gl.drawElements(gl.TRIANGLES, S.nC, gl.UNSIGNED_INT, 0); gl.bindVertexArray(null);
+  gl.depthFunc(gl.LEQUAL);
   if (cf) gl.enable(gl.CULL_FACE);
 }
 /** 陰影的靜態那一層（60_render.js csmStatic；PASS.vp 已經換成那一段）：地形的網格只寫深度 —— 細的、沒有細的才畫遠景塊，照陰影那一層的範圍（PL）剔除。⇒ 畫了幾塊。 */

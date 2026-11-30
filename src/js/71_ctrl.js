@@ -28,11 +28,11 @@ ctrlAdd({ name: 'orbit', pri: 0, on: function () { return true; },
   },
   drag: function (dx, dy, btn) { if (btn === 2) camPanBy(dx, dy); else camOrbit(dx, dy); return true; },
   pinch: function (P, m, d) {
-    camSet({ dist: clamp(P.dist * P.d / d, 12, 900) });
+    camSet({ dist: clamp(P.dist * P.d / d, 12, CURV_K ? 40000 : 900) });
     if (!P.moved && Math.hypot(m.x - P.x0, m.y - P.y0) < 8) return true;   // 兩指中點移了 8 px 以上才開始平移（⛔ 不設門檻 ⇒ 只是張合時手指晃一下畫面也跟著跑）
     P.moved = true; camPanBy(m.x - P.mx, m.y - P.my); P.mx = m.x; P.my = m.y; return true;
   },
-  wheel: function (dy) { camSet({ dist: clamp(CAM.dist * Math.pow(1.0015, dy), 12, 900) }); return true; },
+  wheel: function (dy) { camSet({ dist: clamp(CAM.dist * Math.pow(1.0015, dy), 12, CURV_K ? 40000 : 900) }); return true; },
   tap: function (x, y, btn) { if (btn === 0 && RUNNING) inPick(x, y); return true; }
 });
 // 海圖模式（63_chart.js 檔尾；TASK-1272）：海圖鏡頭開著 ⇒ 拖曳平移、滾輪／兩指縮放、點海面設目的地（吃掉海戰鏡頭的那幾樣）；每一格叫 chartNavFrame（到了拋錨、導航再開重要路線）。
