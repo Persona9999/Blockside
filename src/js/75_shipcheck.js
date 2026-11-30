@@ -204,11 +204,14 @@ function shipCheck(id) {
         (DV.dif ? '；差動：兩舷都有動力（舵令直接給兩舷，不經過舵輪）' : '');
       if (!DV.R[0].m) add('warn', '舵', '—', '沒有舵模型 ⇒ 船尾中線一支看不見的舵（完好度照船尾那一塊格子）', '舵子作品標 meta kind=rudder、登記 stock-top（造船規格 §9.8.1）');
     }
-    if (DV && DV.kind === 'oar') { var oS = DP.filter(function (q) { return q.sg > 0; }).length; R.info.drive = '槳 ' + DP.length + ' 支（左舷 ' + (DP.length - oS) + '、右舷 ' + oS + '）、槳手 ' + sh.crew.filter(function (c) { return c.role === ROLE.OAR; }).length + '／' + (sh.oarWant || 0) + '（每支 ' + DP.map(function (q) { return q.rw0; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join('／') + ' 人）'; }
+    if (DV && DV.kind === 'oar') {
+      var oP = DP.filter(function (q) { return q.sg < 0; }).length, oS = DP.filter(function (q) { return q.sg > 0; }).length, scull = DP.length - oP - oS;
+      R.info.drive = '槳 ' + DP.length + ' 支（左舷 ' + oP + '、右舷 ' + oS + (scull ? '、艉櫓 ' + scull : '') + '）、槳手 ' + sh.crew.filter(function (c) { return c.role === ROLE.OAR; }).length + '／' + (sh.oarWant || 0) + '（每支 ' + DP.map(function (q) { return q.rw0; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join('／') + ' 人）';
+      if (oP !== oS) add('warn', '槳', '—', '左右舷槳數不一樣（左 ' + oP + '、右 ' + oS + '）⇒ 全速時會往少的那一舷偏', '兩舷照對稱擺，或確認是故意的');
+    }
     else if (DV && DV.kind) R.info.drive = (DV.kind === 'magic' ? '魔法（作用點 ＝ 船）' : DP.map(function (q) { return (q.m ? '螺旋槳 ' + q.m.name : q.out) + ' ' + Math.round(q.w * 100) + '%'; }).join('、')) +
       (DC ? '；主機 ' + DC.E.length + '、軸 ' + DC.SH.length + '、鍋爐 ' + DC.B.reduce(function (a, c) { return a + c.b.seats.length; }, 0) + ' 座' : '');
     if (DV && DV.kind === 'oar' && sh.models.some(function (m) { return m.kind === 'propeller'; })) add('warn', '動力', '—', '有槳又有螺旋槳 ⇒ 只算槳（31_drive.js：份量怎麼分還沒定）', '跟 Tim 確認這艘的動力怎麼分');
-    if (DV && DV.kind === 'oar') { var oP = DP.length - DP.filter(function (q) { return q.sg > 0; }).length; if (oP !== DP.length - oP) add('warn', '槳', '—', '左右舷槳數不一樣（左 ' + oP + '、右 ' + (DP.length - oP) + '）⇒ 全速時會往少的那一舷偏', '兩舷照對稱擺，或確認是故意的'); }
     if (DC) DP.forEach(function (q) { if (DC.E.length && !(q.w > 0)) add('warn', '動力', q.m ? q.m.path : q.out, '沒有主機推這個輸出物件 ⇒ 不出力', '主機 meta propeller=<螺旋槳模型名>，或讓軸的 aft 靠近 hub（24 格內）、fwd 靠近主機 core'); });
     if (DC) DC.B.forEach(function (c) { if (c.b.funnel && !funnelsOf(T).some(function (f) { return f.name === c.b.funnel; })) add('warn', '鍋爐', c.b.name, 'meta funnel=' + c.b.funnel + ' 找不到這條煙囪 ⇒ 鍋爐壞了也不會停煙', 'funnel 寫煙囪關聯的路徑（一字不差）'); });
     // ── 動力件（TASK-0653；31_drive.js 檔頭「動力件」）：每一件開局幾格；傳動件（軸、蒸汽管）兩端之間開局有幾條不共用格子的路、傳不傳得滿 ──

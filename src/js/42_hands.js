@@ -386,6 +386,7 @@ function makeHands(sh, crew, add) {
   var home = -1;
   LD.forEach(function (L) { if (home < 0 || L.lo < home) home = L.lo; });
   if (home < 0) home = lvOf(Ls, sh.decks.length ? sh.decks[0].zr[0] : 0);
+  if (home < 0 && !sh.decks.length && Ls.length && Ls[0].deck) home = 0;   // 無砲艇以作品最低一層甲板為待命層（TASK-1413）。
   if (home < 0) return;
   var H = sh.nav = { levels: Ls, ladders: LD, home: home, reach: [], gun0: {}, pm0: {}, helm0: 0, called: 0, joined: 0, ms: 0, dirty: false, reT: 0, log: [] };
   Ls.forEach(function (L, i) { if (lvPath(H, home, i)) H.reach.push(i); });

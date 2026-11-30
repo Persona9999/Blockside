@@ -1,0 +1,47 @@
+{
+  "order": 620,
+  "ship": {
+    "id": "pearl_sampan",
+    "el": "ship-pearl-sampan",
+    "name": "珠江舢舨",
+    "vxk": "pearl_sampan.vxk",
+    "work": "sirius-pearl-sampan-01m-assembly",
+    "author": "Sirius",
+    "role": "merchant",
+    "cargoT": 1.0,
+    "material": "pine",
+    "fireEngine": false,
+    "names": ["珠江舢舨"],
+    "cfg": {"base": 3.6, "agile": 2.2, "pump": 1},
+    "geo": {"aim": 10, "center": 10, "aimZ": [3, 31], "marines": [45, 68], "qx": 21, "deckAim": [9, 15], "marineY": 5, "rigAim": [16, 31], "spar": [9, 15]},
+    "crew": {
+      "officers": 0,
+      "helm": 0,
+      "top": 0,
+      "marines": 0,
+      "monkeys": 0,
+      "carpenter": 1,
+      "sailmaker": 1,
+      "navigator": 0,
+      "quartermaster": 0,
+      "cook": 0,
+      "surgeon": 0,
+      "marineGap": 5,
+      "hands": 1
+    },
+    "floodRim": [[42.5, 11.5, 16], [42.5, 37.5, 16], [69.5, 11.5, 16], [69.5, 37.5, 16]],
+    "gangway": [[72.5, 14.5, 10], [72.5, 34.5, 10]],
+    "idNext": {"anchor": 2, "deck": 2, "model": 3, "oar": 2, "part": 2, "ship": 2}
+  },
+  "card": {
+    "tons": 6,
+    "len": 7.1,
+    "guns": 0,
+    "gunTypes": {},
+    "volley": 0,
+    "drive": "oar",
+    "sails": 0,
+    "crew": 4
+  },
+  "lock": "c:858778d5a573f752be5e99b398be5a276166b573"
+}

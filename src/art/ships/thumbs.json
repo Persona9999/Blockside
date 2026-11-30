@@ -1,5 +1,5 @@
 {
- "atlasSHA256": "499ce390e17812f1ef6163f03df93fc274ce37a20afd2d0f9ce632cc5c26598e",
+ "atlasSHA256": "af3ce61983ece17fd40c025b55a2f2514cabbbc8457b6dc4e87438e568a1440e",
  "cols": 6,
  "h": 160,
  "icons": {
@@ -159,96 +159,108 @@
    2,
    6
   ],
-  "oxford": [
+  "ningbo_trader": [
    3,
+   6
+  ],
+  "oxford": [
+   4,
+   6
+  ],
+  "pearl_sampan": [
+   5,
    6
   ],
   "phoenix": [
-   4,
-   6
+   0,
+   7
   ],
   "pinas": [
-   5,
-   6
+   1,
+   7
   ],
   "piragua": [
-   0,
+   2,
    7
   ],
   "punt": [
-   1,
+   3,
    7
   ],
   "reale": [
-   2,
+   4,
    7
   ],
   "sandal": [
-   3,
+   5,
    7
   ],
   "sanroman": [
-   4,
-   7
+   0,
+   8
   ],
   "sayf": [
-   5,
-   7
+   1,
+   8
   ],
   "sentinel": [
-   0,
+   2,
+   8
+  ],
+  "setouchi_kohaya": [
+   3,
    8
   ],
   "shachuan": [
-   1,
+   4,
    8
   ],
   "stormkaap": [
-   2,
+   5,
    8
   ],
   "susquehanna": [
-   3,
-   8
-  ],
-  "swallow": [
-   4,
-   8
-  ],
-  "tartane": [
-   5,
-   8
-  ],
-  "tekpai": [
    0,
    9
   ],
-  "tidegrave": [
+  "swallow": [
    1,
    9
   ],
-  "tower_galata": [
+  "tartane": [
    2,
    9
   ],
-  "tradewind": [
+  "tekpai": [
    3,
    9
   ],
-  "tridente": [
+  "tidegrave": [
    4,
    9
   ],
-  "tungning_trader": [
+  "tower_galata": [
    5,
    9
   ],
-  "virginia": [
+  "tradewind": [
    0,
    10
   ],
-  "zeehaen": [
+  "tridente": [
    1,
+   10
+  ],
+  "tungning_trader": [
+   2,
+   10
+  ],
+  "virginia": [
+   3,
+   10
+  ],
+  "zeehaen": [
+   4,
    10
   ]
  },
@@ -285,7 +297,7 @@
    "ganzengchuan": "b515f9b41df3f91371c49562f7c35dc2b56c887ea3568a26feb21ded28d4cffc",
    "gloire": "b31f872b14aedf99499ac16c24820671dcf042e3f45ceb4517310e8fa7993a9f",
    "gondola": "d95131919b192f952dea25541ec591f979a76e1bdb64450fea3a04286e250e43",
-   "gozabune": "76bbc12d718946efac3e44d84fe4f4899f9582b51541fd09ac96a31c44532c33",
+   "gozabune": "eba49e192b8ace2228831edb0f9233f46b074d61931006ae61e7801a1e355b61",
    "guineaman": "2f31dcd13649051c857043d595564b0f7aa506a250ff5f8cc3ed46b1e96bdd7c",
    "kroon": "8350b5b42074256f24d502656138b78b065555d4fd03a58b8a42d6f2e6c4b04a",
    "labelle": "b4d96cd75ae092ab76cbe873095032fa655129de6b6c3feacf4eef6cf05ea7b1",
@@ -295,7 +307,9 @@
    "napoleon": "95e31466ba6f360030ab8f06313b2cfc80b1b8315f7c9f4eedbdcc67f4a8e112",
    "nawras": "b475eb88e80a68ead6ba802315b741f2919b269b83323e7583d2a1a183e4f9bc",
    "nightlamp": "ecd1f887a0b0190f68131023ef3b0b0d9266206833de78147a2f9b4e6525ec11",
+   "ningbo_trader": "820ec51285c24f59fb392aa65510c179cec32e5009c4b61dbbdd86c45f38a2bb",
    "oxford": "7554cd6992b89796324ac0c688d8526d027b2a4578f2abbf04fe61bf6ac3ba95",
+   "pearl_sampan": "f96c7c1083ab08d56a61127a6ee54478c09bbb1a24615adc420c75e8c70c5d8b",
    "phoenix": "8969ee2fbe416a8d8fde2c73411321b405d8bfb6cf640b01dbb0d9cb34464593",
    "pinas": "286bf84ed9b2808177e246b72a837bbcd700e72812f2af61b5ccdc3811b2916c",
    "piragua": "f6d48ea7bc1f6afdb0ea30a08706349f40fa2afee6bf8775bdbeb3e0afc92f18",
@@ -305,6 +319,7 @@
    "sanroman": "3df3ffa24ad031a4346c047d7a920bcb6d79bfeb046087ceeefd757d4d75cdf3",
    "sayf": "ec2d56ae79afcbf082cb3bb51cb6aaed1990b996a6f9ac9ddeb8efe35cbcf7e1",
    "sentinel": "b6f5867f8ec23fed500c31b934bdaf9c7143470f489a4c6a2c90be02208d980b",
+   "setouchi_kohaya": "5f17cabac2c11840f6109c08d1470e446b71a3805daec15abf66679991c52564",
    "shachuan": "a765937e790748843129aef241945ad60f04f3eedf97614f1480ff24510630b0",
    "stormkaap": "8461eedaf129b368ab126757a6a3c5d2cdfc2976c13dbd20c756a302207ddaf6",
    "susquehanna": "dc8a4461c69de1ff3c450d52a1d7b33298b1550522293112f972bb1c77d8c4cb",
