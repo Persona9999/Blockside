@@ -19,9 +19,16 @@ var PHYS_MS = 0, PROF = { cloth: 0, rope: 0, shred: 0, buf: 0, cc: 0, ccN: 0, cc
 //   三角帆桁（帆桁 meta rig=lateen，皇家號；照 gaff 往下風擺）：前端（car）被 tack 綁在船頭 ⇒ 只能在船頭左右移 LATEEN_SWING 格 ⇒ 最多擺 asin(LATEEN_SWING ÷ 轉軸到前端的水平距離)
 //     （Tim 2026-10-18「皇家號 發現浮空纜線」：照 gaff 擺到 80° ⇒ 主帆桁前端甩出舷外 13 m、tack 從那裡斜拉到中央走道前端）。沒有固定點 fore ⇒ 照 gaff。
 //   信號桁（帆桁 meta yard=signal；蒸汽船的戰鬥桅，定遠號 2026-10-21）：不掛帆、不追風 —— 只給遊戲認桅（10_ship.js findMasts、77_colours.js 桅頂旗）。
+//   方帆桁還是縱帆的桁，照帆桁在作品裡的走向認（yardFA）：沿船長（格 x 比 y 長）⇒ 照 gaff 往下風擺；橫的 ⇒ 方帆桁。gaff／boom 照舊一律是縱帆。
+//     （Tim 2026-12-01「中式帆船的帆轉向好像都錯了(會跟風平行) 且Blockside就有這個問題」⇒「照走向改」：中式硬帆的上下桁與竹篾標 course／lower／batten，
+//      以前照名字當方帆桁 ⇒ 順風時目標「正橫」＝ 作品的角度 ＝ 沿船長 ⇒ 帆面跟風平行；stormkaap 後桅標 lateen、沒寫 rig 的那根也一樣。）
 var BRACE_MAX = 0.70, BOOM_MIN = 0.14, BOOM_MAX = 1.40, BRACE_RATE = 0.14, BRACE_HYST = 2.7, LATEEN_SWING = 25;
+function yardFA(m) {
+  if (m.fa === undefined) { var b = m.bb; m.fa = m.yk === 'gaff' || m.yk === 'boom' || !!(b && b[3] - b[0] > b[4] - b[1]); }
+  return m.fa;
+}
 function yardSwingMax(m) {
-  if (m.swMax === undefined) { var f = m.pts.fore, p = m.piv, L = f && p ? Math.hypot(f[0] - p[0], f[1] - p[1]) : 0; m.swMax = m.meta.rig === 'lateen' && L > LATEEN_SWING ? Math.asin(LATEEN_SWING / L) : BOOM_MAX; }
+  if (m.swMax === undefined) { var f = m.pts.fore || m.pts['earing-F'], p = m.piv, L = f && p ? Math.hypot(f[0] - p[0], f[1] - p[1]) : 0; m.swMax = (m.meta.rig === 'lateen' || m.yk === 'lateen') && L > LATEEN_SWING ? Math.asin(LATEEN_SWING / L) : BOOM_MAX; }   // 帆桁標 yard=lateen、沒寫 rig 的（風暴角號後桅）也算；前端沒有 fore 就用 earing-F
   return m.swMax;
 }
 function braceYards(sh, wl, dt) {
@@ -29,7 +36,7 @@ function braceYards(sh, wl, dt) {
   if (Math.abs(psi) < BRACE_HYST || !sh.braceSide) sh.braceSide = psi >= 0 ? 1 : -1;
   sh.yards.forEach(function (m) {
     if (!m.alive || m.yk === 'signal') return;
-    var tgt = m.yk === 'gaff' || m.yk === 'boom' ? -sh.braceSide * clamp((Math.PI - Math.abs(psi)) / 2, Math.min(BOOM_MIN, yardSwingMax(m)), yardSwingMax(m))
+    var tgt = yardFA(m) ? -sh.braceSide * clamp((Math.PI - Math.abs(psi)) / 2, Math.min(BOOM_MIN, yardSwingMax(m)), yardSwingMax(m))
       : Math.abs(psi) < BRACE_HYST ? clamp(psi / 2, -BRACE_MAX, BRACE_MAX) : sh.braceSide * BRACE_MAX;
     m.rot += clamp(tgt - m.r0 - m.rot, -BRACE_RATE * dt, BRACE_RATE * dt);
   });
