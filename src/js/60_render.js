@@ -1015,10 +1015,7 @@ function mainOpaque(fr) {
     var ow = j < ns ? DRAWN[j] : PIECES[j - ns];
     if (ow.sink > 40 || (bm && !(RBAT.cs[j] & bm))) continue;
     cutSet(P.tri, ow); gl.uniformMatrix4fv(P.tri.u.uModel, false, ow.M); var fo = j < ns && showlodFadeOut(P.tri, j);   // 表演船中↔遠交接帶：繩照 t 淡出
-    if (ow.lines && ow.lines.n) { gl.bindVertexArray(ow.lines.vao); gl.drawArrays(gl.LINES, 0, ow.lines.n); }
-    if (PHYS && ow.ll && ow.ll.n) { gl.bindVertexArray(ow.ll.vao); gl.drawArrays(gl.LINES, 0, ow.ll.n); }
     if (ow.chain && ow.chain.n) { gl.bindVertexArray(ow.chain.vao); gl.drawArrays(gl.LINES, 0, ow.chain.n); }
-    if (ow.ropeT && ow.ropeT.n) { gl.bindVertexArray(ow.ropeT.vao); gl.drawArrays(gl.TRIANGLES, 0, ow.ropeT.n); }   // 繩梯的繩：管子（11_rig_gpu.js ropeTube）
     if (BLD.on && ow.bldLines && ow.bldLines.n) { gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(ow.bldLines.vao); gl.drawArrays(gl.LINES, 0, ow.bldLines.n); gl.enable(gl.DEPTH_TEST); }   // 建造的預覽框（82_build.js bldLines；穿牆看得到）
     if ((ROOMS_DBG || (BLD.on && BLD.lines)) && ow.rooms && ow.rooms.length) { if (!ow.roomLines) roomLines(ow); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(ow.roomLines.vao); gl.drawArrays(gl.LINES, 0, ow.roomLines.n); gl.enable(gl.DEPTH_TEST); }   // 空艙房的外框（?rooms=1；穿過船殼看得到）
     if (fo) showlodFadeEnd(P.tri);
@@ -1027,6 +1024,7 @@ function mainOpaque(fr) {
     var csl = csBuf(); if (csl.n) { cutSet(P.tri, null); gl.uniformMatrix4fv(P.tri.u.uModel, false, CS_ID || (CS_ID = M4.ident())); gl.bindVertexArray(csl.vao); gl.drawArrays(gl.LINES, 0, csl.n); }
   }
   shipRiseDrawRig(P.tri, RBAT.pd.mn);
+  rlnDrawAll(bm);                                                        // 繩：有粗細的線（P.rope；11_rig_gpu.js「繩畫成有粗細的線」）。上面那一圈只剩鐵鍊、建造框、艙房框
   gl.frontFace(gl.CW); gl.useProgram(P.sail.prog); setCommon(P.sail); drawSails(P.sail, RBAT.pd.mn); shipRiseDrawSails(P.sail, RBAT.pd.mn); gl.frontFace(gl.CCW);
   showlodFarDraw();                                                      // 表演船遠那一級的看板（60_showlod.js；這幾艘上面整艘沒畫）
   bedDraw();                                                             // 陸地與海底（63_bed_gl.js；有海圖才有）

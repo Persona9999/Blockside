@@ -35,13 +35,13 @@ function spawnPiece(sh, pc) {
   sh.ropes.forEach(function (r, j) {
     if (r.dead || r.par) return;
     var ia = set.has(r.a), ib = set.has(r.b);
-    if (ia && ib) { piece.ropes.push({ pts: r.pts, col: r.col, bb: r.bb }); r.dead = true; r.moved = true; moved.add(j); }
+    if (ia && ib) { piece.ropes.push({ pts: r.pts, col: r.col, bb: r.bb, rw: r.rw }); r.dead = true; r.moved = true; moved.add(j); }
     else if (ia || ib) r.dead = true;
   });
   sh.ropes.forEach(function (r, j) {
     if (r.dead || !r.par) return;
     var ends = [r.a, r.b].filter(function (a) { return a >= 0; });
-    if (r.par.length && r.par.every(function (k) { return moved.has(k); }) && ends.every(function (a) { return set.has(a); })) { piece.ropes.push({ pts: r.pts, col: r.col, bb: r.bb }); r.dead = true; r.moved = true; moved.add(j); }
+    if (r.par.length && r.par.every(function (k) { return moved.has(k); }) && ends.every(function (a) { return set.has(a); })) { piece.ropes.push({ pts: r.pts, col: r.col, bb: r.bb, rw: r.rw }); r.dead = true; r.moved = true; moved.add(j); }
     else if (r.par.some(function (k) { return moved.has(k); }) || ends.some(function (a) { return set.has(a); })) r.dead = true;
   });
   sh.sails.forEach(function (s) {           // 依靠全在這一團（格在、掛的繩也被帶走）⇒ 跟著倒；只有一部分 ⇒ 掉下來

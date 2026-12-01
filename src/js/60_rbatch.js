@@ -479,7 +479,7 @@ function vvOwner(o, ow) {
   if (!G || !ow.M) return false;
   B[0] = B[1] = B[2] = Infinity; B[3] = B[4] = B[5] = -Infinity;
   L[0] = L[1] = L[2] = -1; L[3] = G.sx + 1; L[4] = G.sy + 1; L[5] = G.sz + 1;   // 船殼、平滑面（surface nets 的點在格子外擴一格以內）、玻璃
-  vvUnionLb(L, ow.sb); vvUnionLb(L, ow.lines); vvUnionLb(L, ow.ropeT); vvUnionLb(L, ow.ll); vvUnionLb(L, ow.chain); vvUnionLb(L, ow.poleB); vvUnionLb(L, ow.bldLines); vvUnionLb(L, ow.roomLines);
+  vvUnionLb(L, ow.sb); vvUnionLb(L, ow.lines); vvUnionLb(L, ow.ll); vvUnionLb(L, ow.chain); vvUnionLb(L, ow.poleB); vvUnionLb(L, ow.bldLines); vvUnionLb(L, ow.roomLines);
   vvUnionXf(ow.M, 0, L);
   for (i = R.i0[o], e = R.i0[o + 1]; i < e; i++) { var me = R.mb[i]; if (me && me.bb) vvUnionXf(R.M, i * 16, me.bb); }   // 模型、裝飾、斷開的那一團的模型（平滑面的項目沒有 mb：在格子或裝甲的外框裡）
   if (ow.arm) for (k = 0; k < ow.arm.length; k++) {                      // 裝甲、砲塔、螺旋槳（掉了的螺旋槳照算：保守）

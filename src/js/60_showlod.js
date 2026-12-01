@@ -362,9 +362,8 @@ function showlodShots(sh) {
       gl.enable(gl.CULL_FACE); gl.frontFace(gl.CW); gl.useProgram(P.vox.prog); setCommon(P.vox); drawHulls(P.vox, pd); gl.frontFace(gl.CCW);   // 同 mainOpaque 那一段
       gl.disable(gl.CULL_FACE); gl.useProgram(P.tri.prog); setCommon(P.tri); gl.uniform1f(P.tri.u.uLit, 1); rbatReplay(P.tri, pd); drawColours(P.tri, pd);
       gl.uniform1f(P.tri.u.uLit, 0); gl.vertexAttrib3f(1, 0, 1, 0); cutSet(P.tri, sh); gl.uniformMatrix4fv(P.tri.u.uModel, false, sh.M);
-      if (sh.lines && sh.lines.n) { gl.bindVertexArray(sh.lines.vao); gl.drawArrays(gl.LINES, 0, sh.lines.n); }
-      if (sh.ropeT && sh.ropeT.n) { gl.bindVertexArray(sh.ropeT.vao); gl.drawArrays(gl.TRIANGLES, 0, sh.ropeT.n); }
       cutSet(P.tri, null);
+      if (sh.lines && sh.lines.n && P.rope && P.rope.prog) { rlnBegin(1); cutSet(P.rope, sh); gl.uniformMatrix4fv(P.rope.u.uModel, false, sh.M); rlnDraw(sh.lines); cutSet(P.rope, null); }   // 繩：最細一個貼圖像素（同以前的線）
       gl.frontFace(gl.CW); gl.useProgram(P.sail.prog); setCommon(P.sail); drawSails(P.sail, pd); gl.frontFace(gl.CCW);
       gl.bindVertexArray(null);
       gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px); shots.push(px.slice());

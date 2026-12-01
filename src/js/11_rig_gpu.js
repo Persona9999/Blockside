@@ -3,7 +3,7 @@
 //   繩的位置一換就是換一份新陣列（r.pts ＝ 新的 Float32Array：帆桁轉 yardRopes、小艇擺 swingHangs、子繩 childBind、砲塔、換裝；全專案沒有就地改的）
 //   ⇒ 每條繩在緩衝裡的位置（owner.rigK：第幾條、線或管、從第幾個 float 起）固定，這一次 r.pts 跟上次寫的那一份不是同一個 ⇒ 只重寫那一段、只傳那一段（bufferSubData）；
 //   要畫的繩換了（斷了、收帆藏起來、帆腳斷開、點數變了）⇒ 整份重排（跟以前一樣）。外框照每條繩寫進去的頂點算（同 vtxBox），合起來 ⇒ 60_rbatch.js 鏡頭外不畫照舊。
-//   管子（繩梯）短到 1e-6 格的那一段寫成疊在一點的三角形（以前跳過；面積 0、不出像素）⇒ 每條繩佔的長度只跟點數有關。
+//   每條繩佔的長度只跟點數有關（一段 RLN_W 個 float；畫法見下面「繩畫成有粗細的線」）。
 function buildRig(owner) {          // 還綁著的繩（靜態，照雕刻作品的形狀）；帆在 sailBuf、垂下來的繩在 looseBuf
   var hide = {};
   (owner.sails || []).forEach(function (s, k) {                       // 收起來的帆，它自己的繩（s.lines：sheet、tack…）不畫（Tim 2026-10-15：收帆後會浮空）；物理開著 ⇒ 收攏演完、帆真的藏起來才藏。只是不畫：判斷照舊
@@ -13,69 +13,63 @@ function buildRig(owner) {          // 還綁著的繩（靜態，照雕刻作�
     s.lines.forEach(function (j) { hide[j] = 1; });
   });
   var tj = rigPhysOn(owner) && owner.tJ, tc = PHYS && owner.tCut;        // 跟著帆腳走的 sheet、tack（30_rig_physics.js tethOf）：looseBuf 每一格畫；tCut：帆腳被打掉、已經垂下來的（tethCut、收好的帆 furlCut）
-  var CR = owner.crew && owner.T ? climbRopes(owner.T) : null;          // 繩梯的繩畫成管子（climbRopes）
+  var CR = owner.crew && owner.T ? climbRopes(owner.T) : null;          // 繩梯的繩不細過 ROPE_TUBE_MIN（climbRopes）
   var R = owner.ropes, K = owner.rigK, J = [], i, j, r;
   for (j = 0; j < R.length; j++) { r = R[j]; if (!(r.dead || hide[j] || tj && tj[j] || tc && tc[j])) J.push(j); }
-  var same = !!K && K.R === R && K.n === J.length && K.tube === !!CR && !!owner.lines && (!CR || !!owner.ropeT);
+  var same = !!K && K.R === R && K.n === J.length && K.tube === !!CR && !!owner.lines;
   for (i = 0; same && i < J.length; i++) { r = R[J[i]]; same = K.j[i] === J[i] && K.len[i] === r.pts.length && K.col[i] === r.col; }
   if (!same) rigLayout(owner, J, CR);
   else rigPatch(owner);
   owner.rigDirty = false;
 }
-/** 整份重排：每條要畫的繩在緩衝裡從哪裡起、佔多長 ⇒ owner.rigK；全部寫一次、整份上傳（跟以前一樣）。 */
+/** 整份重排：每條要畫的繩在緩衝裡從哪裡起、佔多長 ⇒ owner.rigK；全部寫一次、整份上傳。一段 RLN_W 個 float（見下面「繩畫成有粗細的線」）。 */
 function rigLayout(owner, J, CR) {
-  var R = owner.ropes, n = J.length, K = owner.rigK = { R: R, n: n, tube: !!CR, j: new Int32Array(J), kind: new Uint8Array(n), len: new Int32Array(n), col: [], ref: [], off: new Int32Array(n), bb: new Float64Array(n * 6), w: new Float64Array(n) };
-  var nl = 0, nt = 0, i;
+  var R = owner.ropes, n = J.length, K = owner.rigK = { R: R, n: n, tube: !!CR, j: new Int32Array(J), len: new Int32Array(n), col: [], ref: [], off: new Int32Array(n), bb: new Float64Array(n * 6), w: new Float64Array(n) };
+  var TR = owner.crew && owner.T && owner.T.rig ? owner.T.rig.ropes : null, nl = 0, i;   // 船上的繩跟船型的繩同一個順序（30_rig_physics.js 碰撞也這樣拿半徑）；斷開的那一團 ⇒ 帶著走的 r.rw（22_pieces.js）
   for (i = 0; i < n; i++) {
-    var j = J[i], r = R[j], seg = Math.max(0, r.pts.length / 3 - 1), tube = !!(CR && CR[j]);
-    K.kind[i] = tube ? 1 : 0; K.len[i] = r.pts.length; K.col[i] = r.col;
-    if (tube) { K.w[i] = Math.max(ROPE_TUBE_MIN, owner.T.rig.ropes[j].radius || 0); K.off[i] = nt; nt += seg * ROPE_TUBE_SIDES * 36; }
-    else { K.off[i] = nl; nl += seg * 12; }
+    var j = J[i], r = R[j], seg = Math.max(0, r.pts.length / 3 - 1);
+    if (r.rw === undefined) r.rw = TR && TR[j] ? +TR[j].radius || 0 : 0;
+    K.len[i] = r.pts.length; K.col[i] = r.col; K.w[i] = CR && CR[j] ? Math.max(ROPE_TUBE_MIN, r.rw) : r.rw;   // 繩梯的繩（climbRopes）照舊不細過 ROPE_TUBE_MIN
+    K.off[i] = nl; nl += seg * RLN_W;
   }
-  var FL = owner.linesF; if (!FL || FL.length < nl) FL = owner.linesF = new Float32Array(Math.ceil(nl * 1.25) + 12);
-  var FT = null; if (CR) { FT = owner.ropeTF; if (!FT || FT.length < nt) FT = owner.ropeTF = new Float32Array(Math.ceil(nt * 1.25) + 12); }
+  var FL = owner.linesF; if (!FL || FL.length < nl) FL = owner.linesF = new Float32Array(Math.ceil(nl * 1.25) + RLN_W);
   for (i = 0; i < n; i++) rigWrite(owner, K, i);
-  owner.lines = upload(owner.lines, FL.subarray(0, nl), 6, [[0, 3, 0], [2, 3, 3]]);
-  if (CR) owner.ropeT = upload(owner.ropeT, FT.subarray(0, nt), 6, [[0, 3, 0], [2, 3, 3]]);   // 60_render.js 跟線同一趟畫（三角形）
+  owner.lines = rlnUpload(owner.lines, FL.subarray(0, nl));
+  rigUnion(K, owner.lines.lb || (owner.lines.lb = new Float64Array(6)));
   RIG_PATCH.full++;
 }
 /** 排法沒變：只重寫 r.pts 換過的那幾條、只傳那一段；外框照每條繩的合起來。 */
 function rigPatch(owner) {
-  var K = owner.rigK, R = owner.ropes, lo = [Infinity, Infinity], hi = [-1, -1], i;
+  var K = owner.rigK, R = owner.ropes, lo = Infinity, hi = -1, i, o = owner.lines;
   for (i = 0; i < K.n; i++) {
     if (R[K.j[i]].pts === K.ref[i]) continue;
-    var e = rigWrite(owner, K, i), k = K.kind[i];
-    if (K.off[i] < lo[k]) lo[k] = K.off[i];
-    if (e > hi[k]) hi[k] = e;
+    var e = rigWrite(owner, K, i);
+    if (K.off[i] < lo) lo = K.off[i];
+    if (e > hi) hi = e;
   }
-  [[owner.lines, owner.linesF], [owner.ropeT, owner.ropeTF]].forEach(function (q, k) {
-    var o = q[0]; if (!o || k === 1 && !K.tube) return;              // 沒有繩梯的船不碰 ropeT（跟以前一樣）
-    if (hi[k] > lo[k]) { gl.bindBuffer(gl.ARRAY_BUFFER, o.vbo); gl.bufferSubData(gl.ARRAY_BUFFER, lo[k] * 4, q[1], lo[k], hi[k] - lo[k]); RIG_PATCH.f += hi[k] - lo[k]; }
-    rigUnion(K, k, o.lb || (o.lb = new Float64Array(6)));
-  });
+  if (hi > lo) { gl.bindBuffer(gl.ARRAY_BUFFER, o.vbo); gl.bufferSubData(gl.ARRAY_BUFFER, lo * 4, owner.linesF, lo, hi - lo); RIG_PATCH.f += hi - lo; }
+  rigUnion(K, o.lb || (o.lb = new Float64Array(6)));
   RIG_PATCH.n++;
 }
 var RIG_PATCH = { n: 0, f: 0, full: 0 };                               // 讀數：只重寫一部分的次數、傳了幾個 float、整份重排的次數
-/** 第 i 條繩寫進它那一段（線 ⇒ owner.linesF、管 ⇒ owner.ropeTF）、記下寫的是哪一份 r.pts、算這一段的外框 ⇒ 寫到第幾個 float。 */
+/** 第 i 條繩寫進它那一段（owner.linesF）、記下寫的是哪一份 r.pts、算這一段的外框 ⇒ 寫到第幾個 float。 */
 function rigWrite(owner, K, i) {
-  var r = owner.ropes[K.j[i]], P = r.pts, c = r.col, F = K.kind[i] ? owner.ropeTF : owner.linesF, o = K.off[i], o0 = o, q;
-  if (K.kind[i]) o = ropeTube(F, o, P, c, K.w[i]);
-  else for (q = 0; q + 5 < P.length; q += 3) { F[o++] = P[q]; F[o++] = P[q + 1]; F[o++] = P[q + 2]; F[o++] = c[0]; F[o++] = c[1]; F[o++] = c[2]; F[o++] = P[q + 3]; F[o++] = P[q + 4]; F[o++] = P[q + 5]; F[o++] = c[0]; F[o++] = c[1]; F[o++] = c[2]; }
+  var r = owner.ropes[K.j[i]], P = r.pts, o0 = K.off[i], o = rlnSeg(owner.linesF, o0, P, r.col, K.w[i]);
   K.ref[i] = P;
-  var b = K.bb, x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity, v;
-  for (q = o0; q + 2 < o; q += 6) {
-    v = F[q]; if (v < x0) x0 = v; if (v > x1) x1 = v;
-    v = F[q + 1]; if (v < y0) y0 = v; if (v > y1) y1 = v;
-    v = F[q + 2]; if (v < z0) z0 = v; if (v > z1) z1 = v;
+  var b = K.bb, x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity, v, q;
+  for (q = 0; q + 2 < P.length; q += 3) {
+    v = P[q]; if (v < x0) x0 = v; if (v > x1) x1 = v;
+    v = P[q + 1]; if (v < y0) y0 = v; if (v > y1) y1 = v;
+    v = P[q + 2]; if (v < z0) z0 = v; if (v > z1) z1 = v;
   }
+  if (P.length < 6) x0 = Infinity;                                       // 只有一點的繩沒有畫出來的段（同以前：那一段沒有頂點）
   b[i * 6] = x0; b[i * 6 + 1] = y0; b[i * 6 + 2] = z0; b[i * 6 + 3] = x1; b[i * 6 + 4] = y1; b[i * 6 + 5] = z1;
   return o;
 }
-/** 第 k 種（0 線、1 管）全部繩的外框合起來 ⇒ lb（同 vtxBox：沒有頂點 ⇒ lb[0] ＝ Infinity）。 */
-function rigUnion(K, k, lb) {
+/** 全部繩的外框合起來 ⇒ lb（同 vtxBox：沒有頂點 ⇒ lb[0] ＝ Infinity）。 */
+function rigUnion(K, lb) {
   var b = K.bb, x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
   for (var i = 0; i < K.n; i++) {
-    if (K.kind[i] !== k) continue;
     var q = i * 6;
     if (b[q] < x0) x0 = b[q];
     if (b[q + 1] < y0) y0 = b[q + 1];
@@ -86,9 +80,15 @@ function rigUnion(K, k, lb) {
   }
   lb[0] = x0; lb[1] = y0; lb[2] = z0; lb[3] = x1; lb[4] = y1; lb[5] = z1;
 }
-// 繩梯的繩畫成實心的細管（Tim 2026-10-17：「繩梯的繩子可以粗一點」）：一般的繩照舊一條線（1 像素，雕刻的粗細只拿來算碰撞）；
-//   繩梯 ＝ 橫繩組 climb 的每一道（meta climb）＋它掛的那兩根母繩（每一道的端點 rope:母繩/比例）⇒ 照雕刻的粗細（radius，格；最細 ROPE_TUBE_MIN）畫六角管、不打光（顏色同線）。
-var ROPE_TUBE_MIN = 0.15, ROPE_TUBE_SIDES = 6;
+// 繩畫成有粗細的線（Tim 2026-12-01：「繩的畫法可以套回Blockside嗎(這樣Blockside也不用畫繩管了 可以省面數)」；畫法先在 Blocksail 航海模式玩家的船上做，world/hship.js）：
+//   以前：一般的繩一像素的線（gl.LINES；拉近也是一像素 ⇒ 越近看起來越細）、繩梯的繩另外畫成六角管（一段 12 個三角形、216 個 float）。
+//   現在：每一條繩（還綁著的 buildRig、垂下來的與跟著帆腳的 looseBuf）每一段一個面向鏡頭的長方形，一次畫多個（drawArraysInstanced：四個角共用一份 RLN_Q）——
+//     一段 RLN_W ＝ 10 個 float（這一端 3、另一端 3、色 3、半徑 1；以前的線 12 個）、2 個三角形。
+//     粗細（像素）＝ max(RLN_MINPX 個 CSS 像素, 雕刻的直徑 × RLN_K 換成那個距離的像素) ⇒ 遠的時候不會細到消失、拉近照雕刻的粗細變粗（支索比繩梯的橫索粗）。
+//     繩梯的繩（climbRopes：橫繩組 climb 的每一道＋它掛的那兩根母繩）半徑照舊不小於 ROPE_TUBE_MIN（Tim 2026-10-17「繩梯的繩子可以粗一點」）。不打光（顏色同以前的線）。
+//   ?ropepx=、?ropek= 調兩個數（預設 1.3、1.5，同 Blocksail）。鐵鍊（76_anchor.js）、建造框、艙房框、升起來的船（63_shiprise.js）照舊是線。
+var ROPE_TUBE_MIN = 0.15;
+var RLN_W = 10, RLN_MINPX = +(Q.get('ropepx') || 1.3), RLN_K = +(Q.get('ropek') || 1.5), RLN_Q = null;
 /** 船型 T 的繩梯是哪幾條繩（{ j: 1 }；沒有 ⇒ null；同一型算一次）。 */
 function climbRopes(T) {
   if (T.climbR !== undefined) return T.climbR;
@@ -102,31 +102,69 @@ function climbRopes(T) {
   });
   return (T.climbR = S);
 }
-/** 一條繩（pts：格座標，三個一組）畫成半徑 w 的六角管，三角形從 F[o] 起寫（位置 3、色 3）⇒ 寫到第幾個 float（每一段固定 ROPE_TUBE_SIDES × 36 個）。
- *  不配陣列（以前每一段一堆小陣列再 push）；環上的 cos、sin 先算好（ROPE_TUBE_CS，同樣的角度）。短到 1e-6 格的那一段 ⇒ 全部疊在 a（面積 0）。 */
-var ROPE_TUBE_CS = (function () { var a = []; for (var k = 0; k <= ROPE_TUBE_SIDES; k++) { var t = k / ROPE_TUBE_SIDES * 6.28319; a.push(Math.cos(t), Math.sin(t)); } return a; })();
-function ropeTube(F, o, P, col, w) {
-  var CS = ROPE_TUBE_CS, NS = ROPE_TUBE_SIDES, c0 = col[0], c1 = col[1], c2 = col[2], k, m;
-  for (var i = 0; i + 5 < P.length; i += 3) {
-    var ax = P[i], ay = P[i + 1], az = P[i + 2], bx = P[i + 3], by = P[i + 4], bz = P[i + 5], dx = bx - ax, dy = by - ay, dz = bz - az, dl = Math.hypot(dx, dy, dz);
-    if (dl < 1e-6) { for (m = 0; m < NS * 6; m++) { F[o++] = ax; F[o++] = ay; F[o++] = az; F[o++] = c0; F[o++] = c1; F[o++] = c2; } continue; }
-    var id = 1 / dl; dx *= id; dy *= id; dz *= id;                      // 同 mul(d, 1 / dl)
-    var ux = 1, uy = 0, uz = 0;
-    if (!(Math.abs(dz) > 0.9)) { var ul = Math.hypot(dy, -dx, 0) || 1; ux = dy / ul; uy = -dx / ul; }   // 同 norm([d1, −d0, 0])
-    var vx = dy * uz - dz * uy, vy = dz * ux - dx * uz, vz = dx * uy - dy * ux;
-    for (k = 0; k < NS; k++) {
-      var cA = CS[k * 2] * w, sA = CS[k * 2 + 1] * w, cB = CS[k * 2 + 2] * w, sB = CS[k * 2 + 3] * w;
-      var rAx = ux * cA + vx * sA, rAy = uy * cA + vy * sA, rAz = uz * cA + vz * sA, rBx = ux * cB + vx * sB, rBy = uy * cB + vy * sB, rBz = uz * cB + vz * sB;
-      // p0 ＝ a＋R[k]、p1 ＝ a＋R[k+1]、q0 ＝ b＋R[k]、q1 ＝ b＋R[k+1]；三角形 p0 p1 q1、p0 q1 q0（同以前）
-      F[o++] = ax + rAx; F[o++] = ay + rAy; F[o++] = az + rAz; F[o++] = c0; F[o++] = c1; F[o++] = c2;
-      F[o++] = ax + rBx; F[o++] = ay + rBy; F[o++] = az + rBz; F[o++] = c0; F[o++] = c1; F[o++] = c2;
-      F[o++] = bx + rBx; F[o++] = by + rBy; F[o++] = bz + rBz; F[o++] = c0; F[o++] = c1; F[o++] = c2;
-      F[o++] = ax + rAx; F[o++] = ay + rAy; F[o++] = az + rAz; F[o++] = c0; F[o++] = c1; F[o++] = c2;
-      F[o++] = bx + rBx; F[o++] = by + rBy; F[o++] = bz + rBz; F[o++] = c0; F[o++] = c1; F[o++] = c2;
-      F[o++] = bx + rAx; F[o++] = by + rAy; F[o++] = bz + rAz; F[o++] = c0; F[o++] = c1; F[o++] = c2;
-    }
-  }
+/** 一條繩（P：格座標，三個一組）每一段寫 RLN_W 個 float 進 F[o] 起（兩端、色、半徑 w）⇒ 寫到第幾個 float。 */
+function rlnSeg(F, o, P, col, w) {
+  var c0 = col[0], c1 = col[1], c2 = col[2];
+  for (var q = 0; q + 5 < P.length; q += 3) { F[o++] = P[q]; F[o++] = P[q + 1]; F[o++] = P[q + 2]; F[o++] = P[q + 3]; F[o++] = P[q + 4]; F[o++] = P[q + 5]; F[o++] = c0; F[o++] = c1; F[o++] = c2; F[o++] = w; }
   return o;
+}
+/** 繩的 VAO：第 0 號 ＝ 四個角（共用 RLN_Q，三角形帶）；1～4 號 ＝ 每一段的兩端、色、半徑（這一份自己的緩衝，一段一筆）。 */
+function rlnVao() {
+  var o = { vao: gl.createVertexArray(), vbo: gl.createBuffer(), n: 0, cap: 0 };
+  if (!RLN_Q) { RLN_Q = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, RLN_Q); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, -1, 0, 1, 1, -1, 1, 1]), gl.STATIC_DRAW); }
+  gl.bindVertexArray(o.vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, RLN_Q); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, o.vbo);
+  [[1, 3, 0], [2, 3, 3], [3, 3, 6], [4, 1, 9]].forEach(function (a) { gl.enableVertexAttribArray(a[0]); gl.vertexAttribPointer(a[0], a[1], gl.FLOAT, false, RLN_W * 4, a[2] * 4); gl.vertexAttribDivisor(a[0], 1); });
+  gl.bindVertexArray(null);
+  return o;
+}
+/** 繩的上傳（同 upload：緩衝照位元組的容量重用，裝不下、或用不到四分之一才重配）；外框呼叫的人自己算（一段有兩端，vtxBox 只看得到一端）。 */
+function rlnUpload(o, data) {
+  if (!o) o = rlnVao();
+  var nb = data.byteLength;
+  gl.bindBuffer(gl.ARRAY_BUFFER, o.vbo);
+  if (o.bcap === undefined || nb > o.bcap || nb * 4 < o.bcap) { o.bcap = o.bcap === undefined ? nb : Math.ceil(nb * 1.25 / 4) * 4; gl.bufferData(gl.ARRAY_BUFFER, o.bcap, gl.DYNAMIC_DRAW); }
+  if (nb) gl.bufferSubData(gl.ARRAY_BUFFER, 0, data);
+  o.n = data.length / RLN_W;
+  return o;
+}
+/** 繩的緩衝（一段 RLN_W 個 float）前 len 個的外框：兩端都算 ⇒ lb（同 vtxBox）。 */
+function rlnBox(lb, A, len) {
+  var x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity, v;
+  for (var i = 0; i + 5 < len; i += RLN_W) for (var k = 0; k < 6; k += 3) {
+    v = A[i + k]; if (v < x0) x0 = v; if (v > x1) x1 = v;
+    v = A[i + k + 1]; if (v < y0) y0 = v; if (v > y1) y1 = v;
+    v = A[i + k + 2]; if (v < z0) z0 = v; if (v > z1) z1 = v;
+  }
+  lb = lb || new Float64Array(6);
+  lb[0] = x0; lb[1] = y0; lb[2] = z0; lb[3] = x1; lb[4] = y1; lb[5] = z1;
+  return lb;
+}
+/** 開始畫繩：換到 P.rope、共用的 uniform、不打光；minPx ＝ 最細幾個「畫的那一張」的像素（沒給 ⇒ RLN_MINPX 個 CSS 像素照現在的 viewport 換）。 */
+function rlnBegin(minPx) {
+  var u = P.rope.u, vp = gl.getParameter(gl.VIEWPORT);
+  gl.useProgram(P.rope.prog); setCommon(P.rope);
+  gl.uniform1f(u.uLit, 0); if (u.uGlow) gl.uniform1f(u.uGlow, 0); if (u.uGls) gl.uniform1f(u.uGls, 0);
+  gl.uniform4f(u.uRope, vp[2], vp[3], minPx !== undefined ? minPx : RLN_MINPX * Math.max(1, vp[3] / Math.max(1, cv.clientHeight)), RLN_K);
+}
+function rlnDraw(o) { gl.bindVertexArray(o.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, o.n); }
+/** 主畫面：每一艘船、每一團斷開的（60_render.js 同一個順序 j；bm：鏡頭外的不畫）還綁著的繩、垂下來的與跟著帆腳的繩。畫完剖面關、VAO 放開；呼叫的人自己換回要用的著色器。 */
+function rlnDrawAll(bm) {
+  if (!P.rope || !P.rope.prog) return;
+  var ns = DRAWN.length, no = ns + PIECES.length, on = false;
+  for (var j = 0; j < no; j++) {
+    var ow = j < ns ? DRAWN[j] : PIECES[j - ns];
+    if (ow.sink > 40 || (bm && !(RBAT.cs[j] & bm))) continue;
+    var a = ow.lines && ow.lines.n, b = PHYS && ow.ll && ow.ll.n;
+    if (!a && !b) continue;
+    if (!on) { rlnBegin(); on = true; }
+    cutSet(P.rope, ow); gl.uniformMatrix4fv(P.rope.u.uModel, false, ow.M); var fo = j < ns && showlodFadeOut(P.rope, j);   // 表演船中↔遠交接帶：繩照 t 淡出
+    if (a) rlnDraw(ow.lines);
+    if (b) rlnDraw(ow.ll);
+    if (fo) showlodFadeEnd(P.rope);
+  }
+  if (on) { cutSet(P.rope, null); gl.bindVertexArray(null); }
 }
 /** 帆的網格（一個 owner 一份，索引畫）：頂點法線 ＝ 相鄰三角形的面積加權平均 ⇒ 布是圓的，不是一面一面的。
  *  關物理 ⇒ 位置就是雕刻作品那一刻（T.p0），只在 rigDirty 時重做；開物理 ⇒ 模擬走過一步才重做（沒走的那一格照用上一份：rigSame、60_render.js prepRig）。
@@ -561,19 +599,19 @@ var LBV = null;
 /** 填 LBV（td：跟著帆腳畫的繩，sailWalk 的）⇒ 填了幾個 float。 */
 function looseFill(sh, td) {
   var need = 0, n = 0, j, k;
-  for (j = 0; j < sh.loose.length; j++) need += Math.max(0, sh.loose[j].n - 1) * 12;
-  for (j = 0; j < td.length; j++) need += Math.max(0, Math.ceil(sh.ropes[td[j].t.j].pts.length / 3) - 1) * 12;
+  for (j = 0; j < sh.loose.length; j++) need += Math.max(0, sh.loose[j].n - 1) * RLN_W;
+  for (j = 0; j < td.length; j++) need += Math.max(0, Math.ceil(sh.ropes[td[j].t.j].pts.length / 3) - 1) * RLN_W;
   if (!LBV || LBV.length < need) LBV = new Float32Array(Math.ceil(Math.max(1, need) * 1.33));
   var L = LBV;
   for (j = 0; j < sh.loose.length; j++) {
-    var o = sh.loose[j], p = o.p, c = o.col;
-    for (var i = 0; i + 1 < o.n; i++) { var a = i * 3; L[n++] = p[a]; L[n++] = p[a + 1]; L[n++] = p[a + 2]; L[n++] = c[0]; L[n++] = c[1]; L[n++] = c[2]; L[n++] = p[a + 3]; L[n++] = p[a + 4]; L[n++] = p[a + 5]; L[n++] = c[0]; L[n++] = c[1]; L[n++] = c[2]; }
+    var o = sh.loose[j], p = o.p, c = o.col, lw = o.of && o.of.rw || 0;   // 粗細照它從哪一條繩垂下來的（r.rw：rigLayout 記的雕刻半徑；沒有 ⇒ 最細）
+    for (var i = 0; i + 1 < o.n; i++) { var a = i * 3; L[n++] = p[a]; L[n++] = p[a + 1]; L[n++] = p[a + 2]; L[n++] = p[a + 3]; L[n++] = p[a + 4]; L[n++] = p[a + 5]; L[n++] = c[0]; L[n++] = c[1]; L[n++] = c[2]; L[n++] = lw; }
   }
   for (j = 0; j < td.length; j++) {                                     // 跟著帆腳走的 sheet、tack（sailBuf 記的畫出來的帆腳）：靠帆腳那一端移到帆腳、另一端不動、中間照弧長內插
-    var d = td[j], t = d.t, r = sh.ropes[t.j], q = r.pts, cc = r.col, e = t.ce * 3, mx = d.x - q[e], my = d.y - q[e + 1], mz = d.z - q[e + 2], m = q.length / 3, px = 0, py = 0, pz = 0;
+    var d = td[j], t = d.t, r = sh.ropes[t.j], q = r.pts, cc = r.col, tw = r.rw || 0, e = t.ce * 3, mx = d.x - q[e], my = d.y - q[e + 1], mz = d.z - q[e + 2], m = q.length / 3, px = 0, py = 0, pz = 0;
     for (k = 0; k < m; k++) {
       var w = t.t[k], x = q[k * 3] + mx * w, y = q[k * 3 + 1] + my * w, z = q[k * 3 + 2] + mz * w;
-      if (k) { L[n++] = px; L[n++] = py; L[n++] = pz; L[n++] = cc[0]; L[n++] = cc[1]; L[n++] = cc[2]; L[n++] = x; L[n++] = y; L[n++] = z; L[n++] = cc[0]; L[n++] = cc[1]; L[n++] = cc[2]; }
+      if (k) { L[n++] = px; L[n++] = py; L[n++] = pz; L[n++] = x; L[n++] = y; L[n++] = z; L[n++] = cc[0]; L[n++] = cc[1]; L[n++] = cc[2]; L[n++] = tw; }
       px = x; py = y; pz = z;
     }
   }
@@ -581,14 +619,11 @@ function looseFill(sh, td) {
 }
 function looseBuf(sh) {
   var n = looseFill(sh, sh.tDraw || []), o = sh.ll;
-  if (!o) {
-    o = sh.ll = { vao: gl.createVertexArray(), vbo: gl.createBuffer(), n: 0, cap: 0 }; gl.bindVertexArray(o.vao); gl.bindBuffer(gl.ARRAY_BUFFER, o.vbo);
-    [[0, 3, 0], [2, 3, 3]].forEach(function (a) { gl.enableVertexAttribArray(a[0]); gl.vertexAttribPointer(a[0], a[1], gl.FLOAT, false, 6 * 4, a[2] * 4); }); gl.bindVertexArray(null);
-  }
+  if (!o) o = sh.ll = rlnVao();
   gl.bindBuffer(gl.ARRAY_BUFFER, o.vbo);
   if (o.cap < n) { o.cap = LBV.length; gl.bufferData(gl.ARRAY_BUFFER, o.cap * 4, gl.DYNAMIC_DRAW); }
   if (n) gl.bufferSubData(gl.ARRAY_BUFFER, 0, LBV, 0, n);
-  o.n = n / 6; o.lb = vtxBox(o.lb, LBV, 6, n);
+  o.n = n / RLN_W; o.lb = rlnBox(o.lb, LBV, n);
   if (RIG_CHK) sh.llChk = LBV.slice(0, n);
 }
 // 帆與垂繩的緩衝什麼時候重做（60_render.js prepRig）：物理開著的船，照模擬每走一步重做；這一格沒走模擬（暫停、慢動作、高更新率的空格、__game.cam／cut 這種只畫一格的）

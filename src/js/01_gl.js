@@ -384,6 +384,16 @@ function programs() {
     ' if(uGlow>0.0) col=mix(col,bc*1.2+vec3(0.3,0.14,0.0),uGlow*step(0.9,bc.r)*step(0.2,bc.b)*step(bc.b,0.5));\n' +
     ' float fd=length(vW-uEye); o=vec4(mix(col,uFog,1.0-exp(-fd*uFogD)),ga); }\n';
   P.tri = VK.compile(gl, TRI_VS, TRI_FS);
+  // 繩（P.rope；11_rig_gpu.js 檔頭「繩畫成有粗細的線」）：一段一個面向鏡頭的長方形（一次畫多個：四個角 aQ ＝ (0 這一端／1 另一端, 側 ±1)；每一段 iA、iB 兩端、iC 色、iW 半徑（格））。
+  //   粗細（像素）＝ max(uRope.z, 直徑照那個距離換成像素 × uRope.w)；uRope ＝ (畫的寬, 高, 最細幾像素, 倍率)。投影的縮放從 uVP 第二列的長度拿（透視、正投影同一條式子）。
+  //   一端在鏡頭後面 ⇒ 先收到近平面前（⛔ 不收 ⇒ 除以負的 w，方向反過來、整段甩到畫面另一邊）。片段照 P.tri 同一支（uLit 0 ⇒ 不打光；霧、剖面、點光源、交接帶淡出照舊）。
+  P.rope = VK.compile(gl,
+    '#version 300 es\nlayout(location=0) in vec2 aQ; layout(location=1) in vec3 iA; layout(location=2) in vec3 iB; layout(location=3) in vec3 iC; layout(location=4) in float iW; uniform mat4 uModel,uVP; uniform vec4 uRope; out vec3 vN; out vec3 vW; out vec3 vC; out vec3 vM;\n' +
+    'void main(){ vec4 wa=uModel*vec4(iA,1.0), wb=uModel*vec4(iB,1.0); vec4 a=uVP * wa, b=uVP * wb;\n' +
+    ' float nw=0.05; if(a.w<nw && b.w>nw) a=mix(a,b,(nw-a.w)/(b.w-a.w)); else if(b.w<nw && a.w>nw) b=mix(b,a,(nw-b.w)/(a.w-b.w));\n' +
+    ' vec2 d=(b.xy/b.w-a.xy/a.w)*uRope.xy; float l=length(d); d=l>1e-5?d/l:vec2(1.0,0.0);\n' +
+    ' vec4 p=mix(a,b,aQ.x); float px=max(uRope.z, iW*length(uModel[0].xyz)*uRope.w*length(vec3(uVP[0][1],uVP[1][1],uVP[2][1]))*uRope.y/max(p.w,1e-3));\n' +
+    ' p.xy+=vec2(-d.y,d.x)*aQ.y*px/uRope.xy*p.w; vW=mix(wa.xyz,wb.xyz,aQ.x); vN=mat3(uModel)*vec3(0.0,1.0,0.0); vC=iC; vM=vec3(0.0); gl_Position=p; }\n', TRI_FS);
   // 帆：頂點法線（平滑，不是一個三角形一個平面）；法線翻向看的那一面；包覆光（背光面不死黑、明暗過渡慢）＋太陽在帆後面時布透出暖光
   // 有貼圖的帆（TASK-0579）：aT ＝ 貼圖集的 uv（11_rig_gpu.js sailBuf；u < 0 ＝ 沒有貼圖，照頂點色）；片段照貼圖取色、alpha < 0.5（已照 alpha_min 二值化）⇒ discard ＝ 洞
   P.sail = VK.compile(gl, SAIL_VS =

@@ -414,7 +414,7 @@ function shipRiseAnalyze(T) {
     var zN = clamp((avgZ - hMinZ) / Math.max(1, maxZ - hMinZ), 0, 1);
     var thr = isStand ? 0.48 + 0.18 * zN : 0.62 + 0.16 * zN;
     if (CR && CR[idx]) tubeEntries.push({ pts: pts, col: col, w: Math.max(ROPE_TUBE_MIN || 0.06, r.radius || 0), thr: thr });
-    else lineSegs.push({ pts: pts, col: col, thr: thr });
+    else lineSegs.push({ pts: pts, col: col, w: r.radius || 0, thr: thr });
   });
   lineSegs.sort(function (a, b) { return a.thr - b.thr; });
   tubeEntries.sort(function (a, b) { return a.thr - b.thr; });
@@ -455,41 +455,18 @@ function shipRiseAnalyze(T) {
   });
 }
 
-function shipRiseBuildLineGpu(lineSegs) {
-  if (!lineSegs.length) return null;
-  var verts = [], steps = [];
-  for (var i = 0; i < lineSegs.length; i++) {
-    var r = lineSegs[i], p = r.pts, c = r.col;
-    for (var j = 0; j + 5 < p.length; j += 3) {
-      verts.push(p[j], p[j + 1], p[j + 2], c[0], c[1], c[2], p[j + 3], p[j + 4], p[j + 5], c[0], c[1], c[2]);
-    }
-    steps.push({ thr: r.thr, count: verts.length / 6 });
-  }
-  if (!verts.length) return null;
-  var data = new Float32Array(verts);
-  var vao = gl.createVertexArray(), vbo = gl.createBuffer();
-  gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
-  gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
-  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 24, 12);
-  gl.bindVertexArray(null);
-  return { vao: vao, vbo: vbo, steps: steps, total: data.length / 6 };
-}
-
-function shipRiseBuildTubeGpu(tubeEntries) {
-  if (!tubeEntries.length || typeof ropeTube !== 'function') return null;
-  var steps = [], need = 0, o = 0, i;                                     // ropeTube 直接寫進 Float32Array（11_rig_gpu.js；TASK-1424）：先數要幾個 float
-  for (i = 0; i < tubeEntries.length; i++) need += Math.max(0, tubeEntries[i].pts.length / 3 - 1) * ROPE_TUBE_SIDES * 36;
+/** 繩的緩衝：一段一筆（兩端、色、半徑；11_rig_gpu.js「繩畫成有粗細的線」rlnSeg）；steps[i].count ＝ 第 i 條畫完是第幾段（升起來時照 thr 一條一條出現）。 */
+function shipRiseBuildLineGpu(L) {
+  var need = 0, o = 0, i, steps = [];
+  for (i = 0; i < L.length; i++) need += Math.max(0, L[i].pts.length / 3 - 1) * RLN_W;
   if (!need) return null;
   var data = new Float32Array(need);
-  for (i = 0; i < tubeEntries.length; i++) {
-    var r = tubeEntries[i];
-    o = ropeTube(data, o, r.pts, r.col, r.w);
-    steps.push({ thr: r.thr, count: o / 6 });
-  }
-  var up = upload(null, data, 6, [[0, 3, 0], [2, 3, 3]]);
+  for (i = 0; i < L.length; i++) { var r = L[i]; o = rlnSeg(data, o, r.pts, r.col, r.w || 0); steps.push({ thr: r.thr, count: o / RLN_W }); }
+  var up = rlnUpload(null, data);
   return { vao: up.vao, vbo: up.vbo, steps: steps, total: up.n };
 }
+/** 繩梯的繩（以前是六角管）：同一種畫法，只是半徑不細過 ROPE_TUBE_MIN。 */
+function shipRiseBuildTubeGpu(tubeEntries) { return shipRiseBuildLineGpu(tubeEntries); }
 
 function shipRiseBuildSailGpu(T, sails) {
   if (!sails.length) return null;
@@ -925,20 +902,12 @@ function shipRiseDrawRig(prog, pd) {
       gl.bindVertexArray(me.vao);
       gl.drawArrays(gl.TRIANGLES, 0, me.n);
     }
-    // ② 靜索與動索＋繩梯管（uLit = 0，主畫面與反射繪製，陰影略）
-    if (!isSh && ((D.lineGpu && sr.lineN > 0) || (D.tubeGpu && sr.tubeN > 0))) {
-      if (prog.u.uLit) gl.uniform1f(prog.u.uLit, 0);
-      gl.vertexAttrib3f(1, 0, 1, 0);
-      if (D.tubeGpu && sr.tubeN > 0) {
-        gl.uniformMatrix4fv(prog.u.uModel, false, M);
-        gl.bindVertexArray(D.tubeGpu.vao);
-        gl.drawArrays(gl.TRIANGLES, 0, sr.tubeN);
-      }
-      if (D.lineGpu && sr.lineN > 0) {
-        gl.uniformMatrix4fv(prog.u.uModel, false, M);
-        gl.bindVertexArray(D.lineGpu.vao);
-        gl.drawArrays(gl.LINES, 0, sr.lineN);
-      }
+    // ② 靜索與動索＋繩梯的繩（有粗細的線：P.rope，11_rig_gpu.js；主畫面與反射繪製，陰影略）。畫完換回 prog（它的 uniform 還在）
+    if (!isSh && P.rope && P.rope.prog && ((D.lineGpu && sr.lineN > 0) || (D.tubeGpu && sr.tubeN > 0))) {
+      rlnBegin(); cutSet(P.rope, null); gl.uniformMatrix4fv(P.rope.u.uModel, false, M);
+      if (D.tubeGpu && sr.tubeN > 0) { gl.bindVertexArray(D.tubeGpu.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, sr.tubeN); }
+      if (D.lineGpu && sr.lineN > 0) { gl.bindVertexArray(D.lineGpu.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, sr.lineN); }
+      gl.useProgram(prog.prog);
     }
   }
   gl.bindVertexArray(null);
