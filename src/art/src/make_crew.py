@@ -22,9 +22,9 @@ H_PX = 164                       # 站著的人在格子裡的高度（格高 19
 # 列：（立繪, 身高倍率, 道具）
 ROWS = [
     ('braid', 1.0, None),          # 0 砲手
-    ('chestnut', 0.75, None),      # 1 送藥手（小孩）
+    ('powder_runner', 0.75, None), # 1 送藥手（小孩）
     ('first_mate', 1.0, 'sword'),  # 2 軍官
-    ('chestnut', 1.0, 'musket'),   # 3 陸戰隊
+    ('marine', 1.0, 'musket'),     # 3 陸戰隊
     ('boatswain', 1.0, None),      # 4 桅頂水手（繩圈）
     ('chestnut', 1.0, None),       # 5 舵手
     ('captain', 1.0, 'sword'),     # 6 船長
