@@ -18,7 +18,7 @@
       "magazine": 2,
       "mast": 3,
       "model": 2,
-      "oar": 50,
+      "oar": 51,
       "part": 6,
       "powder": 5,
       "rooms": 2,
@@ -48,7 +48,7 @@
     "volley": 22,
     "drive": "oar",
     "sails": 2,
-    "crew": 264
+    "crew": 270
   },
-  "lock": "c:3473a1a1497697a31c7d1577a3165699de3789e9"
+  "lock": "c:67e89e24014dd5a2de810adbb73bb0e04ca8b282"
 }
