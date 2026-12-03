@@ -10,10 +10,13 @@
 //   ③ 每一團的往外：四個水平方向（−y、＋y、−x、＋x 的順序）先比「從那一格往那邊一路空到外框外」的格有幾格（看得到外面）取最多；
 //      一樣多（都是 0：中庭、天井的窗）⇒ 比「每格往那邊連著空幾格」的總和（最多看 WIN_LOOK 公尺；建築以前只比這個）；再一樣 ⇒ 先試的那一向。總和 0 ⇒ 不算窗。
 //      為什麼先比外框外：船的艙深過 6 m、窗外又有欄杆、走廊（船尾的觀景廊）⇒ 只比 6 m 內的空格，康塞普西翁號 23 扇有 17 扇朝艙裡（2026-10-31 量）。
-//   ④ 投影面積 < WIN_MIN 平方公尺的不算。
-var WIN_LOOK = 6.0, WIN_MIN = 0.1, WIN_DIRS = [[1, -1], [1, 1], [0, -1], [0, 1]];   // 同 townmodels.py GLASS_LOOK、GLASS_MIN、TURN_OUT 的順序
-/** 玻璃格 P（Int16Array x, y, z, …）、佔格 occ(x, y, z)（任何格，玻璃也算）、外框 sx × sy × sz、每格幾公尺 mpv ⇒ [{ a, s, d, r, c: [第幾格 …] } …]（c：哪幾格玻璃，打掉判斷用）。 */
-function winExtract(P, occ, sx, sy, sz, mpv) {
+//   ④ 投影面積 < 門檻平方公尺的不算：建築 WIN_MIN（同 townmodels.py GLASS_MIN，對拍照這個）、船 WIN_SHIP_MIN（shipWins 傳；Blocksail world/hship.js 也傳）。
+//      船另外一個門檻（Tim 2026-12-03「Blocksail遊戲內看不到玻璃 看起來只有兩片」⇒「改遊戲門檻」）：船尾窗被窗櫺切成小片 ——
+//      憲法號一片 3 × 3 格 0.09 m²、0.1 時 376 格玻璃只成 4 扇（用 64 格），najm 356 格一扇都沒有；不算窗的玻璃不畫 ⇒ 窗格看進去是空的。
+//      0.05 ⇒ 憲法號 30 扇、najm 56 扇（33 型裡 8 型變多；src/SHOW_SPEC.md §2.1 第 4 條）。建築不動（城鎮模型匯入時抽好的窗照舊）。
+var WIN_LOOK = 6.0, WIN_MIN = 0.1, WIN_SHIP_MIN = 0.05, WIN_DIRS = [[1, -1], [1, 1], [0, -1], [0, 1]];   // 同 townmodels.py GLASS_LOOK、GLASS_MIN、TURN_OUT 的順序（WIN_SHIP_MIN 只有船）
+/** 玻璃格 P（Int16Array x, y, z, …）、佔格 occ(x, y, z)（任何格，玻璃也算）、外框 sx × sy × sz、每格幾公尺 mpv、投影面積門檻 minA（m²；不給 ⇒ WIN_MIN）⇒ [{ a, s, d, r, c: [第幾格 …] } …]（c：哪幾格玻璃，打掉判斷用）。 */
+function winExtract(P, occ, sx, sy, sz, mpv, minA) {
   var n = P.length / 3, K = Math.max(1, Math.round(WIN_LOOK / mpv)), at = new Map(), i, j, k;
   var key = function (x, y, z) { return (z * sy + y) * sx + x; };
   var ord = []; for (i = 0; i < n; i++) ord.push(i);
@@ -30,7 +33,7 @@ function winExtract(P, occ, sx, sy, sz, mpv) {
   var out = [];
   blobs.forEach(function (B) {
     B.sort(function (p, q) { return P[3 * p + 2] - P[3 * q + 2] || P[3 * p + 1] - P[3 * q + 1] || P[3 * p] - P[3 * q]; });
-    winSplit(B, P, at, key, nb).forEach(function (C) { var w = winOne(C, P, occ, sx, sy, sz, K, mpv); if (w) out.push(w); });
+    winSplit(B, P, at, key, nb).forEach(function (C) { var w = winOne(C, P, occ, sx, sy, sz, K, mpv, minA); if (w) out.push(w); });
   });
   return out;
 }
@@ -56,7 +59,7 @@ function winSplit(B, P, at, key, nb) {
   return out;
 }
 /** ③④ 一團 C ⇒ 一扇窗（不算窗 ⇒ null）。 */
-function winOne(C, P, occ, sx, sy, sz, K, mpv) {
+function winOne(C, P, occ, sx, sy, sz, K, mpv, minA) {
   var best = null;
   WIN_DIRS.forEach(function (D) {
     var a = D[0], s = D[1], score = 0, ext = 0;
@@ -75,7 +78,7 @@ function winOne(C, P, occ, sx, sy, sz, K, mpv) {
   if (!best) return null;
   var a = best.a, s = best.s, d = s > 0 ? -1e9 : 1e9, cells = new Set();
   C.forEach(function (c) { var w = P[3 * c + a], u = P[3 * c + 1 - a], z = P[3 * c + 2]; d = s > 0 ? Math.max(d, w + 1) : Math.min(d, w); cells.add(z * 65536 + u); });
-  if (cells.size * mpv * mpv < WIN_MIN) return null;
+  if (cells.size * mpv * mpv < (minA != null ? minA : WIN_MIN)) return null;
   var L = Array.from(cells).sort(function (p, q) { return p - q; }), rows = [];
   for (var i = 0; i < L.length;) {                                    // 每一層 z：u 連續的一段一條；跟上一層同一段 ⇒ 併成一條
     var z = Math.floor(L[i] / 65536), st = L[i] % 65536, pv = st;
@@ -118,7 +121,7 @@ var SHIPWIN_GLOW_VS = '#version 300 es\nlayout(location=0) in vec2 aQ; layout(lo
   ' vec3 w=p+e/max(d,0.001)*min(s*0.7,d*0.5)+(uR*vQ.x+uU*vQ.y)*s; gl_Position=uVP*vec4(w,1.0); }\n';
 /** 那種船的窗（第一次問才抽，掛在 T.win；沒有玻璃 ⇒ []）。 */
 function shipWins(T) {
-  if (T.win === undefined) { var B = T.base; T.win = T.glsXYZ ? winExtract(T.glsXYZ, function (x, y, z) { return B.get(x, y, z) > 0; }, B.sx, B.sy, B.sz, S) : []; }
+  if (T.win === undefined) { var B = T.base; T.win = T.glsXYZ ? winExtract(T.glsXYZ, function (x, y, z) { return B.get(x, y, z) > 0; }, B.sx, B.sy, B.sz, S, WIN_SHIP_MIN) : []; }
   return T.win;
 }
 /** 這艘船的雜湊 id（第一次問才定、之後不變）。 */
