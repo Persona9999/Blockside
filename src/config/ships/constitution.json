@@ -55,8 +55,8 @@
     "gunTypes": {"chase": 2, "long": 28, "carr": 24},
     "volley": 670,
     "drive": "sail",
-    "sails": 15,
+    "sails": 16,
     "crew": 359
   },
-  "lock": "c:017d5b59ae208b54c05c1eb99ba10267fba9d652"
+  "lock": "c:9aa043239016ad31ab889b94e1cf203d81c44b89"
 }
