@@ -608,6 +608,72 @@ function ropeEndSupport(T, models, P) {
   if (models.some(function (m) { var b = m.bb; return !m.station && m.kind !== 'yard' && P[0] > b[0] - 2 && P[0] < b[3] + 2 && P[1] > b[1] - 2 && P[1] < b[4] + 2 && P[2] > b[2] - 2 && P[2] < b[5] + 2; })) return { k: 'model', d: d };
   return { k: null, d: d };
 }
+// ── 繩頭往固定處多畫（Tim 2026-12-03「救生艇繩子跟固定處有一段空缺」⇒「那如果讓繩索稍微延伸呢(統一延伸) 然後再找真的脫離的」）──
+// 雕刻的固定點多半在實心格旁邊那一格的格心 ⇒ 繩頭離表面半格（憲法號吊索上端 z 157.5、吊艇架底面 z 158），畫出來像沒碰到。
+// 統一的規則：綁格子、綁模型（含帆桁）的那一端，沿繩的方向往外走 ⇒ 碰到實心就再進去 ROPE_EXT_IN 格，但不過那一段實心的中間（⛔ 統一多畫 1 格：
+//   全部船量到 109 端從繫繩栓、欄杆這種細的另一面穿出來；0.75 格 98 端、1.5 格 184 端）；ROPE_EXT_MAX 格內碰不到 ⇒ 不畫長、匯入檢查報「繩頭沒碰到」。
+//   只改畫的（rigWrite、Blocksail world/hrig.js），物理、碰撞、繩長照舊。模型照外框算實心。
+var ROPE_EXT_IN = 0.5, ROPE_EXT_MAX = 1.5;
+/** 一端：P 端點、D 往外的單位方向、solid(x, y, z) 那一點是不是實心 ⇒ { ext 多畫幾格, gap 端點到第一個實心幾格（ROPE_EXT_MAX ＋ 1 格內碰不到 ⇒ null）}。 */
+function ropeEndExt(P, D, solid) {
+  var s, in0 = -1, out = -1, h;
+  for (s = 0; s <= ROPE_EXT_MAX + 1 + 1e-9; s += 0.05) {
+    h = solid(P[0] + D[0] * s, P[1] + D[1] * s, P[2] + D[2] * s);
+    if (in0 < 0) { if (h) in0 = s; } else if (!h) { out = s; break; }
+  }
+  if (in0 < 0) return { ext: 0, gap: null };
+  if (in0 > ROPE_EXT_MAX) return { ext: 0, gap: +in0.toFixed(2) };
+  var e = in0 + ROPE_EXT_IN; if (out >= 0) e = Math.min(e, (in0 + out) / 2);
+  return { ext: +e.toFixed(3), gap: +in0.toFixed(2) };
+}
+/** 船型的繩（rig.ropes：pts、bind）、帆（rig.sails：verts）⇒ 每一端要多畫幾格 ⇒ [[頭, 尾], …]（0 ＝ 不畫長）＋ 沒碰到的端（miss：[{ j, e, gap }]；繩長不到 3 格的短繩 ⇒ 上 deadeye 那種圓盤，不算）。
+ *  solid(x, y, z)：船殼格或模型的外框。只看檔頭的 bind（admin.py ropebind；0 ＝ 格子、{ k: 'model'|'yard' }）：沒有 bind 的舊檔 ⇒ 全 0、不報。 */
+function ropeExtCalc(RS, solid, SS) {
+  var ext = [], miss = [], V = [], BB = RS.map(function (r) { var p = r.pts || [], b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (var k = 0; k + 2 < p.length; k += 3) for (var c = 0; c < 3; c++) { if (p[k + c] < b[c]) b[c] = p[k + c]; if (p[k + c] > b[c + 3]) b[c + 3] = p[k + c]; } return b; });
+  (SS || []).forEach(function (s) { var v = s.verts || []; for (var k = 0; k + 2 < v.length; k += 3) V.push(v[k], v[k + 1], v[k + 2]); });
+  // bind 0 不只是格子：綁在帆角上、掛在別條繩上（橫繩的兩端）的也是 0 ⇒ 這兩種不畫長、不報 —— 先看雕刻寫明的（ends 是 sail:、rope:），沒寫的照位置（帆的頂點 2 格內、別的繩 0.75 格內）
+  var onSail = function (P) { for (var k = 0; k < V.length; k += 3) { var a = V[k] - P[0], b = V[k + 1] - P[1], c = V[k + 2] - P[2]; if (a * a + b * b + c * c < 4) return true; } return false; };
+  var onRope = function (P, me) { for (var q = 0; q < RS.length; q++) { var o = RS[q].pts, b = BB[q]; if (q === me || !o || o.length < 6 || P[0] < b[0] - 1 || P[0] > b[3] + 1 || P[1] < b[1] - 1 || P[1] > b[4] + 1 || P[2] < b[2] - 1 || P[2] > b[5] + 1) continue;
+    for (var k = 0; k + 5 < o.length; k += 3) if (segDist2(P, o[k], o[k + 1], o[k + 2], o[k + 3], o[k + 4], o[k + 5]) <= 0.5625) return true; } return false; };
+  RS.forEach(function (r, j) {
+    var p = r.pts, n = p ? p.length / 3 : 0, b = r.bind, o = [0, 0];
+    ext.push(o); if (n < 2 || !b) return;
+    var mt = r.meta || {}; if (mt.anim === 'gun' || mt.kind === 'gunrope' || mt.kind === 'bowstring') return;   // 武器演出的繩（拉繩、弦：一端本來就懸著給人拉）
+    var L = 0, k; for (k = 0; k + 5 < p.length; k += 3) L += Math.hypot(p[k + 3] - p[k], p[k + 4] - p[k + 1], p[k + 5] - p[k + 2]);
+    [0, 1].forEach(function (e) {
+      var be = b[e]; if (!(be === 0 || be && (be.k === 'model' || be.k === 'yard'))) return;
+      var i = e ? (n - 1) * 3 : 0, q = e ? (n - 2) * 3 : 3, P = [p[i], p[i + 1], p[i + 2]], D = [P[0] - p[q], P[1] - p[q + 1], P[2] - p[q + 2]], l = Math.hypot(D[0], D[1], D[2]);
+      if (l < 1e-6) return; D[0] /= l; D[1] /= l; D[2] /= l;
+      var dc = r.ends && typeof r.ends[e] === 'string' ? r.ends[e] : '';   // 雕刻寫明的（同 ropeDecide）：sail:／rope: ⇒ 不是綁實心
+      if (dc.indexOf('sail:') === 0 || dc.indexOf('rope:') === 0) return;
+      if (be === 0 && (onSail(P) || onRope(P, j))) return;
+      if (solid.near) solid.near(P); var x = ropeEndExt(P, D, solid); o[e] = x.ext;
+      if (!x.ext && L >= 3) miss.push({ j: j, e: e, gap: x.gap });
+    });
+  });
+  return { ext: ext, miss: miss };
+}
+/** 繩 P 的頭尾沿各自那一段的方向拉長 e0、e1 格 ⇒ 新的陣列（都 0 ⇒ 回 P 本身）。 */
+function ropeExtPts(P, e0, e1) {
+  var n = P.length / 3; if (n < 2 || !(e0 > 0 || e1 > 0)) return P;
+  var Q = new Float32Array(P), f = function (i, q, e) { var dx = P[i] - P[q], dy = P[i + 1] - P[q + 1], dz = P[i + 2] - P[q + 2], l = Math.hypot(dx, dy, dz); if (l < 1e-6) return; Q[i] += dx / l * e; Q[i + 1] += dy / l * e; Q[i + 2] += dz / l * e; };
+  if (e0 > 0) f(0, 3, e0); if (e1 > 0) f((n - 1) * 3, (n - 2) * 3, e1);
+  return Q;
+}
+/** 船型 T 的（同一型只算一次，T.ropeExt）：實心 ＝ 船殼格（T.hullG）或模型的外框（不含站位、家具）。 */
+function ropeExtOf(T, models) {
+  if (T.ropeExt) return T.ropeExt;
+  var B = (models || []).filter(function (m) { return m.bb && !m.station && m.kind !== 'furn'; }).map(function (m) { return m.bb; });
+  return T.ropeExt = ropeExtCalc(T.rig.ropes || [], ropeSolid(T.hullG, B), T.rig.sails);
+}
+/** 實心的判斷（ropeExtCalc 用）：格 g 或外框 B 之一；外框先照端點附近篩（ROPE_EXT_MAX ＋ 2 格內的才看）⇒ 一艘九百多條繩一次幾毫秒。
+ *  near(P)：換一個端點時先叫一次。 */
+function ropeSolid(g, B) {
+  var NB = B, R = ROPE_EXT_MAX + 2;
+  var f = function (x, y, z) { if (g && g.get(Math.floor(x), Math.floor(y), Math.floor(z))) return true; for (var k = 0; k < NB.length; k++) { var b = NB[k]; if (x >= b[0] && x <= b[3] && y >= b[1] && y <= b[4] && z >= b[2] && z <= b[5]) return true; } return false; };
+  f.near = function (P) { NB = B.filter(function (b) { return P[0] > b[0] - R && P[0] < b[3] + R && P[1] > b[1] - R && P[1] < b[4] + R && P[2] > b[2] - R && P[2] < b[5] + R; }); };
+  return f;
+}
 /** 船型 T 每條繩合不合格（同一型只算一次，T.ropeFix）：合格 ⇒ null；不合格 ⇒ { ends: [{ d }, { d }] }（兩端到最近實心格表面幾格）。 */
 function ropeFixCheck(T, ropes, models) {
   if (!(T.ropeFix && T.ropeFix.length === ropes.length)) stepsRun(ropeFixSteps(T, ropes, models));

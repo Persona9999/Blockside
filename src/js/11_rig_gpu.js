@@ -54,8 +54,9 @@ function rigPatch(owner) {
 var RIG_PATCH = { n: 0, f: 0, full: 0 };                               // 讀數：只重寫一部分的次數、傳了幾個 float、整份重排的次數
 /** 第 i 條繩寫進它那一段（owner.linesF）、記下寫的是哪一份 r.pts、算這一段的外框 ⇒ 寫到第幾個 float。 */
 function rigWrite(owner, K, i) {
-  var r = owner.ropes[K.j[i]], P = r.pts, o0 = K.off[i], o = rlnSeg(owner.linesF, o0, P, r.col, K.w[i]);
-  K.ref[i] = P;
+  var r = owner.ropes[K.j[i]], X = owner.T && owner.T.rig && owner.T.hullG ? ropeExtOf(owner.T, owner.models).ext[K.j[i]] : null;
+  var P = X ? ropeExtPts(r.pts, X[0], X[1]) : r.pts, o0 = K.off[i], o = rlnSeg(owner.linesF, o0, P, r.col, K.w[i]);   // 繩頭往固定處多畫（10_ship.js ropeExtOf）：只改畫的
+  K.ref[i] = r.pts;
   var b = K.bb, x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity, v, q;
   for (q = 0; q + 2 < P.length; q += 3) {
     v = P[q]; if (v < x0) x0 = v; if (v > x1) x1 = v;

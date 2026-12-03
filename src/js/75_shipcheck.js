@@ -325,6 +325,11 @@ function shipCheck(id) {
       add('error', '繩', r.name, '兩端都沒固定（綁在空中）⇒ 不生成：' + D.join('、') + '；也不在帆角、帆桁、模型上，也沒掛在合格的繩上', '至少一端綁到實心格（0.15 m 內）、固定點、model: 路徑、sail:帆/角，或掛在合格的繩上（造船規格 §6）');
     });
     R.info.ropesUnfixed = sh.ropes.filter(function (r) { return r.unfixed; }).length;
+    // 繩頭沒碰到綁的地方（Tim 2026-12-03「讓繩索稍微延伸(統一延伸) 然後再找真的脫離的」；10_ship.js ropeExtOf）：綁格子／模型的那一端，沿繩的方向 ROPE_EXT_MAX 格內碰不到實心、模型外框
+    //   ⇒ 畫的時候多畫一點也補不起來（看得到一段空）。半格以內那種（固定點在實心旁邊那一格的格心）畫的時候自己補，不報。繩長不到 3 格（上 deadeye 的圓盤）不算。
+    var XM = ropeExtOf(T, sh.models).miss.filter(function (m) { var r = sh.ropes[m.j]; return r && !r.unfixed && !r.never; });
+    XM.forEach(function (m) { add('warn', '繩', sh.ropes[m.j].name + '#' + (m.e ? '終點' : '起點'), '繩頭沒碰到綁的地方：沿繩的方向' + (m.gap === null ? ' ' + (ROPE_EXT_MAX + 1) + ' 格內都沒有實心' : ' ' + (m.gap * S).toFixed(2) + ' m 才碰到實心') + '（多畫 ' + (ROPE_EXT_MAX * S).toFixed(2) + ' m 也補不起來 ⇒ 看得到一段空）', '固定點挪到實心旁邊、或綁到 model: 路徑（造船規格 §6；雕刻端 work sub=ropecheck）'); });
+    R.info.ropeEndMiss = XM.length;
     var noMeta = sh.sails.filter(function (s) { return !s.meta || !s.meta.kind; }).map(function (s) { return s.name; });
     if (noMeta.length) add('warn', '帆', noMeta.join('、'), '沒有 meta ⇒ 照名字判斷（帆的種類、旗、收帆順序）', 'work sub=meta part=sail（造船規格 §9.1）');
     var ownSails = sh.sails.filter(function (s) { return !(s.meta && s.meta.team); }).length;   // 陣營旗不算
