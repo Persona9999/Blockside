@@ -1,5 +1,5 @@
 {
- "atlasSHA256": "b3720073f6c24c5d318b45ab67f24a83067f509e33e9961293bf9b28423a271e",
+ "atlasSHA256": "2a58fcc29e7bb88f5f680dc3236eb695b97a6a1d401c5927e6140b0f200e4873",
  "cols": 6,
  "h": 160,
  "icons": {
@@ -135,132 +135,136 @@
    2,
    5
   ],
-  "matsushima": [
+  "masula": [
    3,
+   5
+  ],
+  "matsushima": [
+   4,
    5
   ],
   "monitor": [
-   4,
+   5,
    5
   ],
   "najm": [
-   5,
-   5
+   0,
+   6
   ],
   "napoleon": [
-   0,
+   1,
    6
   ],
   "nawras": [
-   1,
+   2,
    6
   ],
   "nightlamp": [
-   2,
+   3,
    6
   ],
   "ningbo_trader": [
-   3,
+   4,
    6
   ],
   "oxford": [
-   4,
+   5,
    6
   ],
   "pearl_sampan": [
-   5,
-   6
+   0,
+   7
   ],
   "phoenix": [
-   0,
+   1,
    7
   ],
   "pinas": [
-   1,
+   2,
    7
   ],
   "piragua": [
-   2,
+   3,
    7
   ],
   "punt": [
-   3,
+   4,
    7
   ],
   "reale": [
-   4,
+   5,
    7
   ],
   "sandal": [
-   5,
-   7
+   0,
+   8
   ],
   "sanroman": [
-   0,
+   1,
    8
   ],
   "sayf": [
-   1,
+   2,
    8
   ],
   "sentinel": [
-   2,
+   3,
    8
   ],
   "setouchi_kohaya": [
-   3,
+   4,
    8
   ],
   "shachuan": [
-   4,
+   5,
    8
   ],
   "stormkaap": [
-   5,
-   8
+   0,
+   9
   ],
   "susquehanna": [
-   0,
+   1,
    9
   ],
   "swallow": [
-   1,
+   2,
    9
   ],
   "tartane": [
-   2,
+   3,
    9
   ],
   "tekpai": [
-   3,
+   4,
    9
   ],
   "tidegrave": [
-   4,
-   9
-  ],
-  "tower_galata": [
    5,
    9
   ],
-  "tradewind": [
+  "tower_galata": [
    0,
    10
   ],
-  "tridente": [
+  "tradewind": [
    1,
    10
   ],
-  "tungning_trader": [
+  "tridente": [
    2,
    10
   ],
-  "virginia": [
+  "tungning_trader": [
    3,
    10
   ],
-  "zeehaen": [
+  "virginia": [
    4,
+   10
+  ],
+  "zeehaen": [
+   5,
    10
   ]
  },
@@ -301,6 +305,7 @@
    "guineaman": "2f31dcd13649051c857043d595564b0f7aa506a250ff5f8cc3ed46b1e96bdd7c",
    "kroon": "8350b5b42074256f24d502656138b78b065555d4fd03a58b8a42d6f2e6c4b04a",
    "labelle": "b4d96cd75ae092ab76cbe873095032fa655129de6b6c3feacf4eef6cf05ea7b1",
+   "masula": "cd78c40e400c654cb52a98e2511bd6c4009a64485218fe636fb293400a8feb16",
    "matsushima": "c6768056584e5634c6f4db89f4ad14f99949f1324a0fafd3def7e57e1ac0803c",
    "monitor": "d9157a8790386823040080f5b8cc6b7b7549b0a11e0dd85b026377198ddb62aa",
    "najm": "98f05cf6155a4c8da6f709e7910f24c34e762c1e2bb66e62b839b8c64bd6a045",

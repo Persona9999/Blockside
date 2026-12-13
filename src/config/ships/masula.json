@@ -1,0 +1,47 @@
+{
+  "order": 650,
+  "ship": {
+    "id": "masula",
+    "el": "ship-masula",
+    "name": "馬德拉斯接駁艇",
+    "vxk": "masula.vxk",
+    "work": "ridge-two-masula-01m-assembly",
+    "author": "ridge-two",
+    "role": "merchant",
+    "cargoT": 2.0,
+    "fireEngine": false,
+    "navPump": false,
+    "names": ["馬德拉斯接駁艇"],
+    "cfg": {"base": 3.8, "agile": 3.2, "pump": 1},
+    "geo": {"aim": 7, "center": 7, "aimZ": [2, 20], "marines": [42, 97], "qx": 8, "deckAim": [3, 12], "marineY": 5, "rigAim": [12, 20], "spar": [3, 11]},
+    "crew": {
+      "officers": 0,
+      "helm": 0,
+      "top": 0,
+      "marines": 0,
+      "monkeys": 0,
+      "carpenter": 1,
+      "sailmaker": 1,
+      "navigator": 0,
+      "quartermaster": 0,
+      "cook": 0,
+      "surgeon": 0,
+      "marineGap": 5,
+      "hands": 0
+    },
+    "floodRim": [[52.5, 47.5, 12], [52.5, 73.5, 12], [84.5, 47.5, 12], [84.5, 73.5, 12]],
+    "gangway": [[75.5, 47.5, 12], [75.5, 73.5, 12]],
+    "idNext": {"anchor": 2, "deck": 2, "model": 3, "oar": 11, "ship": 2}
+  },
+  "card": {
+    "tons": 7,
+    "len": 9.7,
+    "guns": 0,
+    "gunTypes": {},
+    "volley": 0,
+    "drive": "oar",
+    "sails": 0,
+    "crew": 12
+  },
+  "lock": "c:946d996339c6298ca2c2eb8f683c37397cfd3de3"
+}

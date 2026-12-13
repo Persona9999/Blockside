@@ -101,6 +101,8 @@ function pumpAt(T) {
 function pumpNavFill(sh, crew) {
   var T = sh.T, NV = sh.nav, f = FURN.pump, n = f ? Math.round(+f.autoDeck || 0) : 0, CR = crew || sh.crew || [];   // crew：makeCrew 還沒交給 sh.crew
   if (!NV || n <= 0 || pumpAt(T).ok || (sh.pumps && sh.pumps.list.some(function (p) { return p.hand; }))) return;
+  var hull = hullInfo(T.id);
+  if (hull && hull.navPump === false) return;  // 開敞小艇無泵井，保留基礎抽水，不在走路格硬塞機身（TASK-1515）
   var wx = pumpWellX(T), LE = [], F = sh.models.filter(function (m) { return m.kind === 'furn'; }), list = sh.pumps ? sh.pumps.list : [];
   shipLadders(T).forEach(function (L) { LE.push(L.pts[0], L.pts[L.pts.length - 1]); });
   function boxAt(P) { var a = [Math.round(P[0] - f.size[0] / 2), Math.round(P[1] - f.size[1] / 2), Math.round(P[2])]; return [a[0], a[1], a[2], a[0] + f.size[0], a[1] + f.size[1], a[2] + f.size[2] + 1]; }

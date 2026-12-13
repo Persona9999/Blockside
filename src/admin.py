@@ -851,6 +851,8 @@ def validate(cfg, prev=None):
             err(p + '.drive', '額外動力的種類：steam（蒸汽機，預設）或 magic（魔法／幽靈船）；沒有額外動力（cfg.base）就不用寫')
         if 'theme' in s and not (isinstance(s['theme'], str) and s['theme'] in THEME_IDS):
             err(p + '.theme', '主題曲的 id（js/02_music.js 的 THEMES：%s；TASK-0681）' % ('、'.join(THEME_IDS) or '—'))
+        if 'navPump' in s and s['navPump'] is not False:
+            err(p + '.navPump', '只能寫 false（開敞小艇不在走路格強塞鏈式抽水機）')
         if 'fireEngine' in s and s['fireEngine'] is not False:
             err(p + '.fireEngine', '只能寫 false（這艘沒有內建消防泵：古代的槳帆船；沒寫 ＝ 有，49_burn.js）')
         if 'town' in s and not (s.get('fixed') is True and isinstance(s['town'], str) and re.fullmatch(r'[a-z][a-z0-9-]{0,63}', s['town'])):
