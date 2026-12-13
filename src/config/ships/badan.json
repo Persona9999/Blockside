@@ -1,0 +1,54 @@
+{
+  "order": 690,
+  "ship": {
+    "id": "badan",
+    "el": "ship-badan",
+    "name": "巴丹阿曼沿岸貨船",
+    "vxk": "badan.vxk",
+    "work": "ridge-two-badan-01m-assembly",
+    "author": "ridge-two",
+    "role": "merchant",
+    "cargoT": 12,
+    "names": ["巴丹阿曼沿岸貨船"],
+    "gangway": [[108.5, 37.5, 33], [108.5, 73.5, 33]],
+    "floodRim": [[104.5, 37.5, 33], [104.5, 73.5, 33], [122.5, 37.5, 33], [122.5, 73.5, 33]],
+    "cfg": {"pump": 3, "agile": 3.15, "upwind": 2.3},
+    "geo": {
+      "spar": [25, 43],
+      "marines": [77, 157],
+      "center": 25,
+      "aim": 21,
+      "aimZ": [9, 165],
+      "deckAim": [25, 33],
+      "rigAim": [43, 153],
+      "marineY": 9,
+      "qx": 13
+    },
+    "crew": {
+      "officers": 1,
+      "helm": 1,
+      "top": 0,
+      "marines": 0,
+      "monkeys": 0,
+      "hands": 4,
+      "carpenter": 1,
+      "sailmaker": 1,
+      "navigator": 0,
+      "quartermaster": 0,
+      "surgeon": 0,
+      "cook": 0
+    },
+    "idNext": {"anchor": 3, "deck": 3, "door": 2, "ladders": 2, "mast": 2, "model": 9, "rudder": 2, "ship": 2, "yard": 2}
+  },
+  "card": {
+    "tons": 37,
+    "len": 12.9,
+    "guns": 0,
+    "gunTypes": {},
+    "volley": 0,
+    "drive": "sail",
+    "sails": 1,
+    "crew": 8
+  },
+  "lock": "c:c4403ab887e9e01daf13a056b88b721ee7af3f56"
+}

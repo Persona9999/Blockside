@@ -1,5 +1,5 @@
 {
- "atlasSHA256": "bc56767aba141de1b2e12699302854265ef2c1491f8d8352d4f0cf06413d7fbf",
+ "atlasSHA256": "534d3b44e2d343bc7325a5cc94b1ae3780472676748f911ca6ee02d37c49a724",
  "cols": 6,
  "h": 160,
  "icons": {
@@ -7,276 +7,280 @@
    0,
    0
   ],
-  "barbados": [
+  "badan": [
    1,
+   0
+  ],
+  "barbados": [
+   2,
    0
   ],
   "battery_carib": [
-   2,
+   3,
    0
   ],
   "battery_carib_s": [
-   3,
+   4,
    0
   ],
   "battery_en": [
-   4,
+   5,
    0
   ],
   "bezaisen": [
-   5,
-   0
+   0,
+   1
   ],
   "bizerte_barque": [
-   0,
+   1,
    1
   ],
   "boaviagem": [
-   1,
+   2,
    1
   ],
   "centurion": [
-   2,
+   3,
    1
   ],
   "concepcion": [
-   3,
+   4,
    1
   ],
   "constitution": [
-   4,
+   5,
    1
   ],
   "cosecha": [
-   5,
-   1
+   0,
+   2
   ],
   "daniuchuan": [
-   0,
+   1,
    2
   ],
   "dingyuan": [
-   1,
+   2,
    2
   ],
   "dromon": [
-   2,
+   3,
    2
   ],
   "ember": [
-   3,
+   4,
    2
   ],
   "falcon": [
-   4,
+   5,
    2
   ],
   "flyingfish": [
-   5,
-   2
+   0,
+   3
   ],
   "fort_carib": [
-   0,
+   1,
    3
   ],
   "fort_en": [
-   1,
+   2,
    3
   ],
   "fort_es": [
-   2,
+   3,
    3
   ],
   "fort_galata": [
-   3,
+   4,
    3
   ],
   "fort_roche": [
-   4,
+   5,
    3
   ],
   "fusta": [
-   5,
-   3
+   0,
+   4
   ],
   "galea": [
-   0,
+   1,
    4
   ],
   "galeazza": [
-   1,
+   2,
    4
   ],
   "ganzengchuan": [
-   2,
+   3,
    4
   ],
   "gloire": [
-   3,
+   4,
    4
   ],
   "gondola": [
-   4,
+   5,
    4
   ],
   "gozabune": [
-   5,
-   4
+   0,
+   5
   ],
   "guineaman": [
-   0,
+   1,
    5
   ],
   "kroon": [
-   1,
+   2,
    5
   ],
   "labelle": [
-   2,
+   3,
    5
   ],
   "masula": [
-   3,
+   4,
    5
   ],
   "matsushima": [
-   4,
+   5,
    5
   ],
   "monitor": [
-   5,
-   5
+   0,
+   6
   ],
   "najm": [
-   0,
+   1,
    6
   ],
   "napoleon": [
-   1,
+   2,
    6
   ],
   "nawras": [
-   2,
+   3,
    6
   ],
   "nightlamp": [
-   3,
+   4,
    6
   ],
   "ningbo_trader": [
-   4,
+   5,
    6
   ],
   "oxford": [
-   5,
-   6
+   0,
+   7
   ],
   "pattamar": [
-   0,
+   1,
    7
   ],
   "pearl_sampan": [
-   1,
+   2,
    7
   ],
   "phoenix": [
-   2,
+   3,
    7
   ],
   "pinas": [
-   3,
+   4,
    7
   ],
   "piragua": [
-   4,
+   5,
    7
   ],
   "punt": [
-   5,
-   7
+   0,
+   8
   ],
   "reale": [
-   0,
+   1,
    8
   ],
   "sambuk": [
-   1,
+   2,
    8
   ],
   "sandal": [
-   2,
+   3,
    8
   ],
   "sanroman": [
-   3,
+   4,
    8
   ],
   "sayf": [
-   4,
+   5,
    8
   ],
   "sentinel": [
-   5,
-   8
+   0,
+   9
   ],
   "setouchi_kohaya": [
-   0,
+   1,
    9
   ],
   "shachuan": [
-   1,
+   2,
    9
   ],
   "stormkaap": [
-   2,
+   3,
    9
   ],
   "surat": [
-   3,
+   4,
    9
   ],
   "susquehanna": [
-   4,
+   5,
    9
   ],
   "swallow": [
-   5,
-   9
+   0,
+   10
   ],
   "tartane": [
-   0,
+   1,
    10
   ],
   "tekpai": [
-   1,
+   2,
    10
   ],
   "tidegrave": [
-   2,
-   10
-  ],
-  "tower_galata": [
    3,
    10
   ],
-  "tradewind": [
+  "tower_galata": [
    4,
    10
   ],
-  "tridente": [
+  "tradewind": [
    5,
    10
   ],
-  "tungning_trader": [
+  "tridente": [
    0,
    11
   ],
-  "virginia": [
+  "tungning_trader": [
    1,
    11
   ],
-  "zeehaen": [
+  "virginia": [
    2,
+   11
+  ],
+  "zeehaen": [
+   3,
    11
   ]
  },
@@ -285,6 +289,7 @@
   "renderer": "79ef7fe4be292c4751bc3e4d6b6f91382d2ae4a4e1dc690bc7f1377aa1b2f847",
   "ships": {
    "aqrab": "379e6b827013ed4b31b81506888147183e7db7cfc634cddc5c4d3454f7164464",
+   "badan": "aae62ea9519aabc457fa966cfd60dbb4d46fbb53a0ab0d6cf450404c0865885c",
    "barbados": "a221dc3f760fc802cc61e83a64092751712c031239cdaf3712d7416667ab0300",
    "battery_carib": "34c6348e5ffc41336e4d8bc1591efdf77d6ceed5916b0e2a9491bf39e593e1d4",
    "battery_carib_s": "0f7007b6c65c24eefbb67f332640e447bb87276c404014f5d9fd4377371ecf95",
