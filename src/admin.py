@@ -1061,6 +1061,14 @@ def export(work, dest):
         raise RuntimeError(str(e))
     if sl:
         out += '\n' + '\n'.join(sl)
+    # TASK-1542: the same access refit runs on reimport and cache recovery.
+    import runpy
+    refit = runpy.run_path(os.path.join(HERE, 'access_refit.py'))['refit']
+    if not sl:
+        body = refit(h, raw[8 + n:], sys.modules[__name__])
+        if body is not None:
+            vxk_write(dest, h, body)
+            out += '\n套用船內通道修正 TASK-1542'
     return out
 
 

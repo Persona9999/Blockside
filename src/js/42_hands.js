@@ -385,6 +385,12 @@ function makeHands(sh, crew, add) {
   });
   var home = -1;
   LD.forEach(function (L) { if (home < 0 || L.lo < home) home = L.lo; });
+  // TASK-1542. A new transit deck must not pull the entire reserve crew and
+  // their workbenches into a confined landing. Keep the existing assembly deck.
+  var waiting = (sh.T.h.parts || []).find(function (p) { return p.meta && p.meta.crew_wait === 1; });
+  if (waiting) Ls.forEach(function (L, i) {
+    if (L.deck && L.deck.path === waiting.path && L.N.bigCells.length && LD.some(function (l) { return l.lo === i || l.hi === i; })) home = i;
+  });
   if (home < 0) home = lvOf(Ls, sh.decks.length ? sh.decks[0].zr[0] : 0);
   if (home < 0 && !sh.decks.length && Ls.length && Ls[0].deck) home = 0;   // 無砲艇以作品最低一層甲板為待命層（TASK-1413）。
   if (home < 0) return;

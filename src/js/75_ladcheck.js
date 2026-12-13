@@ -246,10 +246,14 @@ function ldcOne(sh, g, K, me) {
   var E = { foot: { P: F, k: 0, nm: '梯腳 foot', fall: 0 }, head: { P: H, k: 1, nm: '梯頂 head', fall: 0 } };
   ['foot', 'head'].forEach(function (key) {
     var e = E[key], P = e.P, d = dk && dk[e.k], fz = d ? deckWalk(d, P[0] + 0.5, P[1] + 0.5) : null;
+    // TASK-1542. The rotating roof is a real nav level without a fixed deck
+    // polyline. Measure the snapped cell just as makeHands does.
+    var roof = !d && NL && e.k && NV.levels[NL.hi].tur ? NV.levels[NL.hi].N : null;
+    if (roof && roof.ok[NL.ib]) fz = roof.Z[NL.ib];
     if (!g.get(P[0], P[1], P[2] - 1)) { var n = 1; while (n < 60 && P[2] - 1 - n >= 0 && !g.get(P[0], P[1], P[2] - 1 - n)) n++; e.fall = n; e.on = onHole(P); }
-    if (fz !== null && Math.abs(P[2] - fz) > NAV_DZ) add(NL ? 'error' : 'warn', key === 'head' ? '梯頂沒到甲板面' : '梯腳沒到甲板面', e.nm + ldcAt(P) + '，' + d.name + '在那裡的地板 z ' + fz + '（' + (P[2] > fz ? '高' : '低') + ' ' + Math.abs(P[2] - fz) + ' 格）⇒ ' + (NL ? '尋路照那一層的走路格接（' + (dk.link ? 10 : 5) + ' 點內找），人爬到' + (key === 'head' ? '頂' : '底') + '要跳 ' + Math.abs(P[2] - fz) + ' 格' : '尋路沒收這一座（預備水手、傷員不走）'),
+    if (fz !== null && Math.abs(P[2] - fz) > NAV_DZ) add(NL ? 'error' : 'warn', key === 'head' ? '梯頂沒到甲板面' : '梯腳沒到甲板面', e.nm + ldcAt(P) + '，' + (d ? d.name : NV.levels[NL.hi].name) + '在那裡的地板 z ' + fz + '（' + (P[2] > fz ? '高' : '低') + ' ' + Math.abs(P[2] - fz) + ' 格）⇒ ' + (NL ? '尋路照那一層的走路格接（' + (dk.link ? 10 : 5) + ' 點內找），人爬到' + (key === 'head' ? '頂' : '底') + '要跳 ' + Math.abs(P[2] - fz) + ' 格' : '尋路沒收這一座（預備水手、傷員不走）'),
       e.nm + ' 擺在' + d.name + '的地板上（z ' + fz + '）；它真的通到別層 ⇒ 梯子 meta ' + l.name.split('/').pop() + '.decks 指定那兩層（造船規格 §9.3）');
-    else if (dk && !d && hullDecks(T).length) add(NL ? 'error' : 'warn', key === 'head' ? '梯頂判不出在哪一層' : '梯腳判不出在哪一層', e.nm + ldcAt(P) + ' 離每一層甲板的地板都太遠（−3～+20 格外）' + (NL ? '' : ' ⇒ 尋路沒收這一座'), '擺在宣告了 kind=deck 的甲板上，或 meta <梯名>.decks 指定兩層（造船規格 §9.3）');
+    else if (dk && !d && fz === null && hullDecks(T).length) add(NL ? 'error' : 'warn', key === 'head' ? '梯頂判不出在哪一層' : '梯腳判不出在哪一層', e.nm + ldcAt(P) + ' 離每一層甲板的地板都太遠（−3～+20 格外）' + (NL ? '' : ' ⇒ 尋路沒收這一座'), '擺在宣告了 kind=deck 的甲板上，或 meta <梯名>.decks 指定兩層（造船規格 §9.3）');
     if (key === 'foot' && e.fall) add(e.on ? 'error' : 'warn', '梯腳懸空', e.nm + ldcAt(P) + ' 腳下是空的（往下 ' + (e.fall >= 60 ? '60 格以上' : e.fall + ' 格') + '才有實心）' + (e.on ? '：踩在 ' + e.on + ' 的梯口洞上' : ''),
       e.on ? e.on + ' 的洞補好就站得住（見那一座的「梯口有洞」）；或 foot 挪到旁邊的甲板上' : 'foot 擺在踩得到的地板上（固定點 ＝ 腳踩的那一格空氣，底下要是實心）');
     var hd = -1; for (var k = 0; k < NAV_HEAD; k++) if (g.get(P[0], P[1], P[2] + k)) { hd = k; break; }
