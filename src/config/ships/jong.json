@@ -43,7 +43,7 @@
       "binnacle": 2,
       "boat": 2,
       "capstan": 2,
-      "deck": 4,
+      "deck": 5,
       "door": 2,
       "ladders": 4,
       "light": 3,
@@ -65,5 +65,5 @@
     "sails": 4,
     "crew": 68
   },
-  "lock": "c:1646cde018f4eed1e7802d6115dc04e4d43c387a"
+  "lock": "c:07389044e368a99d47d18e920997842444c69f0b"
 }
