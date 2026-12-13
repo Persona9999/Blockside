@@ -1,5 +1,5 @@
 {
- "atlasSHA256": "7d35db962f9a15b6786c440a8f126aa3476f4e2b842ca8dbac838d4b4c4f5d7f",
+ "atlasSHA256": "72e408cf257863e005a37231a8bf57285d87741fe5feaf3377ee3945ae8075dd",
  "cols": 6,
  "h": 160,
  "icons": {
@@ -167,124 +167,128 @@
    4,
    6
   ],
-  "nightlamp": [
+  "ngalawa": [
    5,
    6
   ],
-  "ningbo_trader": [
+  "nightlamp": [
    0,
+   7
+  ],
+  "ningbo_trader": [
+   1,
    7
   ],
   "oxford": [
-   1,
+   2,
    7
   ],
   "pattamar": [
-   2,
+   3,
    7
   ],
   "pearl_sampan": [
-   3,
+   4,
    7
   ],
   "phoenix": [
-   4,
+   5,
    7
   ],
   "pinas": [
-   5,
-   7
+   0,
+   8
   ],
   "piragua": [
-   0,
+   1,
    8
   ],
   "punt": [
-   1,
+   2,
    8
   ],
   "reale": [
-   2,
+   3,
    8
   ],
   "sambuk": [
-   3,
+   4,
    8
   ],
   "sandal": [
-   4,
+   5,
    8
   ],
   "sanroman": [
-   5,
-   8
+   0,
+   9
   ],
   "sayf": [
-   0,
+   1,
    9
   ],
   "sentinel": [
-   1,
+   2,
    9
   ],
   "setouchi_kohaya": [
-   2,
+   3,
    9
   ],
   "shachuan": [
-   3,
+   4,
    9
   ],
   "stormkaap": [
-   4,
+   5,
    9
   ],
   "surat": [
-   5,
-   9
+   0,
+   10
   ],
   "susquehanna": [
-   0,
+   1,
    10
   ],
   "swallow": [
-   1,
+   2,
    10
   ],
   "tartane": [
-   2,
+   3,
    10
   ],
   "tekpai": [
-   3,
+   4,
    10
   ],
   "tidegrave": [
-   4,
-   10
-  ],
-  "tower_galata": [
    5,
    10
   ],
-  "tradewind": [
+  "tower_galata": [
    0,
    11
   ],
-  "tridente": [
+  "tradewind": [
    1,
    11
   ],
-  "tungning_trader": [
+  "tridente": [
    2,
    11
   ],
-  "virginia": [
+  "tungning_trader": [
    3,
    11
   ],
-  "zeehaen": [
+  "virginia": [
    4,
+   11
+  ],
+  "zeehaen": [
+   5,
    11
   ]
  },
@@ -333,6 +337,7 @@
    "najm": "98f05cf6155a4c8da6f709e7910f24c34e762c1e2bb66e62b839b8c64bd6a045",
    "napoleon": "95e31466ba6f360030ab8f06313b2cfc80b1b8315f7c9f4eedbdcc67f4a8e112",
    "nawras": "b475eb88e80a68ead6ba802315b741f2919b269b83323e7583d2a1a183e4f9bc",
+   "ngalawa": "885083847d4bacd6e141b8dbdcd3aebd1da2c32b55526d95484ca304397a5636",
    "nightlamp": "ecd1f887a0b0190f68131023ef3b0b0d9266206833de78147a2f9b4e6525ec11",
    "ningbo_trader": "820ec51285c24f59fb392aa65510c179cec32e5009c4b61dbbdd86c45f38a2bb",
    "oxford": "7554cd6992b89796324ac0c688d8526d027b2a4578f2abbf04fe61bf6ac3ba95",

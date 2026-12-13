@@ -1,0 +1,46 @@
+{
+  "order": 710,
+  "ship": {
+    "id": "ngalawa",
+    "el": "ship-ngalawa",
+    "name": "恩加拉瓦雙舷外浮材小艇",
+    "vxk": "ngalawa.vxk",
+    "work": "ridge-two-ngalawa-01m-assembly",
+    "author": "ridge-two",
+    "role": "merchant",
+    "cargoT": 1,
+    "navPump": false,
+    "fireEngine": false,
+    "names": ["恩加拉瓦雙舷外浮材小艇"],
+    "gangway": [[83.5, 43.5, 12], [83.5, 57.5, 12]],
+    "floodRim": [[70.5, 43.5, 12], [70.5, 57.5, 12], [95.5, 43.5, 12], [95.5, 57.5, 12]],
+    "cfg": {"pump": 0, "agile": 3.4, "upwind": 1.12},
+    "geo": {"spar": [7, 13], "marines": [55, 105], "center": 7, "aim": 8, "aimZ": [3, 62], "deckAim": [7, 12], "rigAim": [18, 60], "marineY": 4, "qx": 8},
+    "crew": {
+      "officers": 0,
+      "helm": 1,
+      "top": 0,
+      "marines": 0,
+      "monkeys": 0,
+      "hands": 0,
+      "carpenter": 1,
+      "sailmaker": 1,
+      "navigator": 0,
+      "quartermaster": 0,
+      "surgeon": 0,
+      "cook": 0
+    },
+    "idNext": {"anchor": 3, "deck": 2, "mast": 2, "rudder": 2, "ship": 2, "yard": 2}
+  },
+  "card": {
+    "tons": 9,
+    "len": 8.3,
+    "guns": 0,
+    "gunTypes": {},
+    "volley": 0,
+    "drive": "sail",
+    "sails": 1,
+    "crew": 3
+  },
+  "lock": "c:e8423e7e966f78e509b4538515519b3639bad9be"
+}
