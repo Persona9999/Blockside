@@ -1,5 +1,5 @@
 {
- "atlasSHA256": "2a58fcc29e7bb88f5f680dc3236eb695b97a6a1d401c5927e6140b0f200e4873",
+ "atlasSHA256": "7a07068187547d1987cb27491dc88b92e57701e522a99f7f16e91f5ac12761c3",
  "cols": 6,
  "h": 160,
  "icons": {
@@ -171,104 +171,108 @@
    5,
    6
   ],
-  "pearl_sampan": [
+  "pattamar": [
    0,
+   7
+  ],
+  "pearl_sampan": [
+   1,
    7
   ],
   "phoenix": [
-   1,
+   2,
    7
   ],
   "pinas": [
-   2,
+   3,
    7
   ],
   "piragua": [
-   3,
+   4,
    7
   ],
   "punt": [
-   4,
+   5,
    7
   ],
   "reale": [
-   5,
-   7
+   0,
+   8
   ],
   "sandal": [
-   0,
+   1,
    8
   ],
   "sanroman": [
-   1,
+   2,
    8
   ],
   "sayf": [
-   2,
+   3,
    8
   ],
   "sentinel": [
-   3,
+   4,
    8
   ],
   "setouchi_kohaya": [
-   4,
+   5,
    8
   ],
   "shachuan": [
-   5,
-   8
+   0,
+   9
   ],
   "stormkaap": [
-   0,
+   1,
    9
   ],
   "susquehanna": [
-   1,
+   2,
    9
   ],
   "swallow": [
-   2,
+   3,
    9
   ],
   "tartane": [
-   3,
+   4,
    9
   ],
   "tekpai": [
-   4,
+   5,
    9
   ],
   "tidegrave": [
-   5,
-   9
-  ],
-  "tower_galata": [
    0,
    10
   ],
-  "tradewind": [
+  "tower_galata": [
    1,
    10
   ],
-  "tridente": [
+  "tradewind": [
    2,
    10
   ],
-  "tungning_trader": [
+  "tridente": [
    3,
    10
   ],
-  "virginia": [
+  "tungning_trader": [
    4,
    10
   ],
-  "zeehaen": [
+  "virginia": [
    5,
    10
+  ],
+  "zeehaen": [
+   0,
+   11
   ]
  },
- "rows": 11,
+ "rows": 12,
  "source": {
   "renderer": "79ef7fe4be292c4751bc3e4d6b6f91382d2ae4a4e1dc690bc7f1377aa1b2f847",
   "ships": {
@@ -314,6 +318,7 @@
    "nightlamp": "ecd1f887a0b0190f68131023ef3b0b0d9266206833de78147a2f9b4e6525ec11",
    "ningbo_trader": "820ec51285c24f59fb392aa65510c179cec32e5009c4b61dbbdd86c45f38a2bb",
    "oxford": "7554cd6992b89796324ac0c688d8526d027b2a4578f2abbf04fe61bf6ac3ba95",
+   "pattamar": "ca92d13be6a7e810d9473c987d93e6a6e31b21f050b7491c7f19cec406aaf324",
    "pearl_sampan": "f96c7c1083ab08d56a61127a6ee54478c09bbb1a24615adc420c75e8c70c5d8b",
    "phoenix": "8969ee2fbe416a8d8fde2c73411321b405d8bfb6cf640b01dbb0d9cb34464593",
    "pinas": "286bf84ed9b2808177e246b72a837bbcd700e72812f2af61b5ccdc3811b2916c",
