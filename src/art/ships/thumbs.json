@@ -1,5 +1,5 @@
 {
- "atlasSHA256": "dc33b7aa76180b201dc69c76f3eecdc81de9080ca696d46ec75f2fc1a5e5091b",
+ "atlasSHA256": "b844583004d105c4c498cc0f092ff752c847452c1022f04557d3d65a0010810a",
  "cols": 6,
  "h": 160,
  "icons": {
@@ -147,160 +147,164 @@
    5,
    5
   ],
-  "masula": [
+  "lancang": [
    0,
+   6
+  ],
+  "masula": [
+   1,
    6
   ],
   "matsushima": [
-   1,
+   2,
    6
   ],
   "monitor": [
-   2,
+   3,
    6
   ],
   "mtepe": [
-   3,
+   4,
    6
   ],
   "najm": [
-   4,
+   5,
    6
   ],
   "napoleon": [
-   5,
-   6
+   0,
+   7
   ],
   "nawras": [
-   0,
+   1,
    7
   ],
   "ngalawa": [
-   1,
+   2,
    7
   ],
   "nightlamp": [
-   2,
+   3,
    7
   ],
   "ningbo_trader": [
-   3,
+   4,
    7
   ],
   "omanescort": [
-   4,
+   5,
    7
   ],
   "oxford": [
-   5,
-   7
+   0,
+   8
   ],
   "pattamar": [
-   0,
+   1,
    8
   ],
   "pearl_sampan": [
-   1,
+   2,
    8
   ],
   "phoenix": [
-   2,
+   3,
    8
   ],
   "pinas": [
-   3,
+   4,
    8
   ],
   "piragua": [
-   4,
+   5,
    8
   ],
   "punt": [
-   5,
-   8
+   0,
+   9
   ],
   "reale": [
-   0,
+   1,
    9
   ],
   "sambuk": [
-   1,
+   2,
    9
   ],
   "sandal": [
-   2,
+   3,
    9
   ],
   "sanroman": [
-   3,
+   4,
    9
   ],
   "sayf": [
-   4,
+   5,
    9
   ],
   "sentinel": [
-   5,
-   9
+   0,
+   10
   ],
   "setouchi_kohaya": [
-   0,
+   1,
    10
   ],
   "shachuan": [
-   1,
+   2,
    10
   ],
   "stormkaap": [
-   2,
+   3,
    10
   ],
   "surat": [
-   3,
+   4,
    10
   ],
   "susquehanna": [
-   4,
+   5,
    10
   ],
   "swallow": [
-   5,
-   10
+   0,
+   11
   ],
   "tartane": [
-   0,
+   1,
    11
   ],
   "tekpai": [
-   1,
+   2,
    11
   ],
   "tidegrave": [
-   2,
-   11
-  ],
-  "tower_galata": [
    3,
    11
   ],
-  "tradewind": [
+  "tower_galata": [
    4,
    11
   ],
-  "tridente": [
+  "tradewind": [
    5,
    11
   ],
-  "tungning_trader": [
+  "tridente": [
    0,
    12
   ],
-  "virginia": [
+  "tungning_trader": [
    1,
    12
   ],
-  "zeehaen": [
+  "virginia": [
    2,
+   12
+  ],
+  "zeehaen": [
+   3,
    12
   ]
  },
@@ -344,6 +348,7 @@
    "jong": "04377273bcd0361e6f07a4053057796bb07ea8ac9a315923f59139964eb95526",
    "kroon": "5371b8e3dcb10314337fb9743e79e96098e59b6d1a13407172767355aa69d552",
    "labelle": "b4d96cd75ae092ab76cbe873095032fa655129de6b6c3feacf4eef6cf05ea7b1",
+   "lancang": "c33a267160626afc06c9498ee7e7f29d66b89b48cc815a23af80be070067bf8d",
    "masula": "cd78c40e400c654cb52a98e2511bd6c4009a64485218fe636fb293400a8feb16",
    "matsushima": "edbd431888f71817ccb8c96cc7e0169d163015906ee72c30144ec0bc061c7e77",
    "monitor": "c5814a8d9b05998cee87f1db8c276711bd6bb2dd8e92e15569cc27eff14b0b71",
