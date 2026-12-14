@@ -1,0 +1,67 @@
+{
+  "order": 810,
+  "ship": {
+    "id": "maluku",
+    "el": "ship-maluku",
+    "name": "摩鹿加群島旗艦",
+    "vxk": "maluku.vxk",
+    "work": "ridge-two-maluku-01m-assembly",
+    "author": "ridge-two",
+    "role": "war",
+    "cargoT": 48,
+    "names": ["摩鹿加群島旗艦"],
+    "gangway": [[130.5, 69.5, 43], [130.5, 211.5, 43]],
+    "floodRim": [[130.5, 100.5, 43], [130.5, 180.5, 43], [222.5, 96.5, 43], [222.5, 184.5, 43]],
+    "cfg": {"base": 5.6, "pump": 6, "agile": 2.55, "upwind": 1.35},
+    "geo": {
+      "spar": [43, 62],
+      "marines": [110, 325],
+      "center": 43,
+      "aim": 34,
+      "aimZ": [16, 233],
+      "deckAim": [43, 54],
+      "rigAim": [83, 208],
+      "marineY": 23,
+      "qx": 18
+    },
+    "crew": {
+      "officers": 3,
+      "helm": 1,
+      "top": 0,
+      "marines": 0,
+      "monkeys": 0,
+      "hands": 9,
+      "carpenter": 1,
+      "sailmaker": 1,
+      "navigator": 1,
+      "quartermaster": 0,
+      "surgeon": 0,
+      "cook": 0
+    },
+    "idNext": {
+      "anchor": 3,
+      "binnacle": 2,
+      "capstan": 2,
+      "deck": 3,
+      "door": 2,
+      "ladders": 2,
+      "mast": 2,
+      "model": 8,
+      "oar": 49,
+      "rudder": 3,
+      "ship": 2,
+      "yard": 2
+    }
+  },
+  "card": {
+    "tons": 516,
+    "len": 34,
+    "guns": 0,
+    "gunTypes": {},
+    "volley": 0,
+    "drive": "oar",
+    "sails": 1,
+    "crew": 64
+  },
+  "lock": "c:191286458c48830c21bf7edddfc1e85b04c294cf"
+}
