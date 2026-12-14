@@ -1,5 +1,5 @@
 {
- "atlasSHA256": "995da36b7318719beefcc95dfa5da965c1721799f6bb92383d567d248bdfc51e",
+ "atlasSHA256": "0874b2caad74d4c8bd9e31184d0a04a70ffc9818168f77889cf65ad74390fc4a",
  "cols": 6,
  "h": 160,
  "icons": {
@@ -343,8 +343,12 @@
    0,
    14
   ],
-  "zeehaen": [
+  "xebec": [
    1,
+   14
+  ],
+  "zeehaen": [
+   2,
    14
   ]
  },
@@ -437,6 +441,7 @@
    "tridente": "c11cbb15d4929bf03b95ae494063d8b329886dae5b133a0f188e68ebe62acbec",
    "tungning_trader": "c2d2218a3d2d4935827276122082372c163cfe3b5d256d262c420fc593ed07a1",
    "virginia": "574cc969207ab30c486bc34e9fbaebe319df7c7c49e5bbe44e13aad4d62232af",
+   "xebec": "0946f8598f61a9257730b85285664a9700fbf6d9fd62e10e8989da763ca66a48",
    "zeehaen": "5af1e8475b3c73b75aa53678d7986385aa420cb0d21f9425fa0f7535da7a6aa0"
   }
  },
