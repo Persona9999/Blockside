@@ -1,0 +1,54 @@
+{
+  "order": 780,
+  "ship": {
+    "id": "perahu",
+    "el": "ship-perahu",
+    "name": "馬來小型沿岸貨船",
+    "vxk": "perahu.vxk",
+    "work": "ridge-two-perahu-01m-assembly",
+    "author": "ridge-two",
+    "role": "merchant",
+    "cargoT": 14,
+    "names": ["馬來小型沿岸貨船"],
+    "gangway": [[109.5, 35.5, 32], [109.5, 75.5, 32]],
+    "floodRim": [[104.5, 35.5, 32], [104.5, 75.5, 32], [122.5, 35.5, 32], [122.5, 75.5, 32]],
+    "cfg": {"pump": 3, "agile": 3, "upwind": 1.55},
+    "geo": {
+      "spar": [25, 43],
+      "marines": [77, 157],
+      "center": 25,
+      "aim": 21,
+      "aimZ": [9, 145],
+      "deckAim": [25, 33],
+      "rigAim": [40, 132],
+      "marineY": 9,
+      "qx": 13
+    },
+    "crew": {
+      "officers": 1,
+      "helm": 1,
+      "top": 0,
+      "marines": 0,
+      "monkeys": 0,
+      "hands": 3,
+      "carpenter": 1,
+      "sailmaker": 1,
+      "navigator": 0,
+      "quartermaster": 0,
+      "surgeon": 0,
+      "cook": 0
+    },
+    "idNext": {"anchor": 3, "deck": 3, "door": 2, "ladders": 2, "mast": 2, "model": 7, "rudder": 2, "ship": 2, "yard": 2}
+  },
+  "card": {
+    "tons": 41,
+    "len": 12.9,
+    "guns": 0,
+    "gunTypes": {},
+    "volley": 0,
+    "drive": "sail",
+    "sails": 1,
+    "crew": 7
+  },
+  "lock": "c:2aaa2911907517875c9d2ce017f346f3ff6efc87"
+}
