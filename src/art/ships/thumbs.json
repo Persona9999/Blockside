@@ -1,5 +1,5 @@
 {
- "atlasSHA256": "ec93e726d95b0b3dd0451186f14d95752d171005fa65f7848ed84c922af0b7f9",
+ "atlasSHA256": "31a5428bc56df298d6df14d8f4f038cbbe908fd7d58eab8053542f084f82a002",
  "cols": 6,
  "h": 160,
  "icons": {
@@ -139,184 +139,188 @@
    3,
    5
   ],
-  "korakora": [
+  "jukung": [
    4,
+   5
+  ],
+  "korakora": [
+   5,
    5
   ],
   "kroon": [
-   5,
-   5
+   0,
+   6
   ],
   "labelle": [
-   0,
+   1,
    6
   ],
   "lancang": [
-   1,
+   2,
    6
   ],
   "masula": [
-   2,
+   3,
    6
   ],
   "matsushima": [
-   3,
+   4,
    6
   ],
   "monitor": [
-   4,
+   5,
    6
   ],
   "mtepe": [
-   5,
-   6
+   0,
+   7
   ],
   "najm": [
-   0,
+   1,
    7
   ],
   "napoleon": [
-   1,
+   2,
    7
   ],
   "nawras": [
-   2,
+   3,
    7
   ],
   "ngalawa": [
-   3,
+   4,
    7
   ],
   "nightlamp": [
-   4,
+   5,
    7
   ],
   "ningbo_trader": [
-   5,
-   7
+   0,
+   8
   ],
   "omanescort": [
-   0,
+   1,
    8
   ],
   "oxford": [
-   1,
+   2,
    8
   ],
   "padewakang": [
-   2,
+   3,
    8
   ],
   "pattamar": [
-   3,
+   4,
    8
   ],
   "pearl_sampan": [
-   4,
+   5,
    8
   ],
   "perahu": [
-   5,
-   8
+   0,
+   9
   ],
   "phoenix": [
-   0,
+   1,
    9
   ],
   "pinas": [
-   1,
+   2,
    9
   ],
   "piragua": [
-   2,
+   3,
    9
   ],
   "punt": [
-   3,
+   4,
    9
   ],
   "reale": [
-   4,
+   5,
    9
   ],
   "sambuk": [
-   5,
-   9
+   0,
+   10
   ],
   "sandal": [
-   0,
+   1,
    10
   ],
   "sanroman": [
-   1,
+   2,
    10
   ],
   "sayf": [
-   2,
+   3,
    10
   ],
   "sentinel": [
-   3,
+   4,
    10
   ],
   "setouchi_kohaya": [
-   4,
+   5,
    10
   ],
   "shachuan": [
-   5,
-   10
+   0,
+   11
   ],
   "stormkaap": [
-   0,
+   1,
    11
   ],
   "surat": [
-   1,
+   2,
    11
   ],
   "susquehanna": [
-   2,
+   3,
    11
   ],
   "swallow": [
-   3,
+   4,
    11
   ],
   "tartane": [
-   4,
+   5,
    11
   ],
   "tekpai": [
-   5,
-   11
-  ],
-  "tidegrave": [
    0,
    12
   ],
-  "tower_galata": [
+  "tidegrave": [
    1,
    12
   ],
-  "tradewind": [
+  "tower_galata": [
    2,
    12
   ],
-  "tridente": [
+  "tradewind": [
    3,
    12
   ],
-  "tungning_trader": [
+  "tridente": [
    4,
    12
   ],
-  "virginia": [
+  "tungning_trader": [
    5,
    12
   ],
-  "zeehaen": [
+  "virginia": [
    0,
+   13
+  ],
+  "zeehaen": [
+   1,
    13
   ]
  },
@@ -358,6 +362,7 @@
    "gozabune": "eba49e192b8ace2228831edb0f9233f46b074d61931006ae61e7801a1e355b61",
    "guineaman": "2f31dcd13649051c857043d595564b0f7aa506a250ff5f8cc3ed46b1e96bdd7c",
    "jong": "04377273bcd0361e6f07a4053057796bb07ea8ac9a315923f59139964eb95526",
+   "jukung": "5c442e512af430e105f358e3e108183eeefbbd8b61ce5fb1f81e87cf569eec1b",
    "korakora": "d03b0a9ce3a840a2a39573033801e666243ffa0728c35de69c0c2a2bb231bd78",
    "kroon": "5371b8e3dcb10314337fb9743e79e96098e59b6d1a13407172767355aa69d552",
    "labelle": "b4d96cd75ae092ab76cbe873095032fa655129de6b6c3feacf4eef6cf05ea7b1",

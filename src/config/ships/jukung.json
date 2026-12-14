@@ -1,0 +1,46 @@
+{
+  "order": 790,
+  "ship": {
+    "id": "jukung",
+    "el": "ship-jukung",
+    "name": "峇里雙浮架漁船",
+    "vxk": "jukung.vxk",
+    "work": "ridge-two-jukung-01m-assembly",
+    "author": "ridge-two",
+    "role": "merchant",
+    "cargoT": 1,
+    "names": ["峇里雙浮架漁船"],
+    "navPump": false,
+    "fireEngine": false,
+    "gangway": [[87.5, 43.5, 12], [87.5, 57.5, 12]],
+    "floodRim": [[71.5, 43.5, 12], [71.5, 57.5, 12], [97.5, 43.5, 12], [97.5, 57.5, 12]],
+    "cfg": {"pump": 0, "agile": 3.6, "upwind": 1.18},
+    "geo": {"spar": [7, 13], "marines": [55, 105], "center": 7, "aim": 8, "aimZ": [3, 70], "deckAim": [7, 12], "rigAim": [17, 68], "marineY": 4, "qx": 8},
+    "crew": {
+      "officers": 0,
+      "helm": 1,
+      "top": 0,
+      "marines": 0,
+      "monkeys": 0,
+      "hands": 0,
+      "carpenter": 1,
+      "sailmaker": 1,
+      "navigator": 0,
+      "quartermaster": 0,
+      "surgeon": 0,
+      "cook": 0
+    },
+    "idNext": {"anchor": 3, "deck": 2, "mast": 2, "rudder": 2, "ship": 2, "yard": 2}
+  },
+  "card": {
+    "tons": 10,
+    "len": 8.9,
+    "guns": 0,
+    "gunTypes": {},
+    "volley": 0,
+    "drive": "sail",
+    "sails": 1,
+    "crew": 3
+  },
+  "lock": "c:85271760ea7a4721c30b46d05354ecf40ca4c390"
+}
