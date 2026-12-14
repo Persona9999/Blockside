@@ -1,5 +1,5 @@
 {
- "atlasSHA256": "7b39f1a63cd385f1b4881754e685f6001b8e3cfc48830efefdb6dfd0aed654bf",
+ "atlasSHA256": "a41908d1d7afa078b4ecb61bcebdb6242e3f63aebeabc8f55a4c35dd351aa4d5",
  "cols": 6,
  "h": 160,
  "icons": {
@@ -243,96 +243,100 @@
    5,
    9
   ],
-  "punt": [
+  "polacca": [
    0,
+   10
+  ],
+  "punt": [
+   1,
    10
   ],
   "reale": [
-   1,
+   2,
    10
   ],
   "sambuk": [
-   2,
+   3,
    10
   ],
   "sandal": [
-   3,
+   4,
    10
   ],
   "sanroman": [
-   4,
+   5,
    10
   ],
   "sayf": [
-   5,
-   10
+   0,
+   11
   ],
   "selat": [
-   0,
+   1,
    11
   ],
   "sentinel": [
-   1,
+   2,
    11
   ],
   "setouchi_kohaya": [
-   2,
+   3,
    11
   ],
   "shachuan": [
-   3,
+   4,
    11
   ],
   "stormkaap": [
-   4,
+   5,
    11
   ],
   "surat": [
-   5,
-   11
+   0,
+   12
   ],
   "susquehanna": [
-   0,
+   1,
    12
   ],
   "swallow": [
-   1,
+   2,
    12
   ],
   "tartane": [
-   2,
+   3,
    12
   ],
   "tekpai": [
-   3,
+   4,
    12
   ],
   "tidegrave": [
-   4,
-   12
-  ],
-  "tower_galata": [
    5,
    12
   ],
-  "tradewind": [
+  "tower_galata": [
    0,
    13
   ],
-  "tridente": [
+  "tradewind": [
    1,
    13
   ],
-  "tungning_trader": [
+  "tridente": [
    2,
    13
   ],
-  "virginia": [
+  "tungning_trader": [
    3,
    13
   ],
-  "zeehaen": [
+  "virginia": [
    4,
+   13
+  ],
+  "zeehaen": [
+   5,
    13
   ]
  },
@@ -400,6 +404,7 @@
    "phoenix": "70f5d678a4543d942897e56f3119c1f04a1798cc9894800fbed80af8aa9c04ca",
    "pinas": "b45a890c0506883228fcc7e187f87f60d93b25ec48496fd50c86245f5213d838",
    "piragua": "f6d48ea7bc1f6afdb0ea30a08706349f40fa2afee6bf8775bdbeb3e0afc92f18",
+   "polacca": "8a928e82503661b778653a7929ea3627d6b249257902a7750e844606c554d670",
    "punt": "9c2162a4536394d960b2bb6bd796f6b7159682fd0168fd8e7f31565503bc2288",
    "reale": "52bd37785afe5c2d0af158ae44e02227f9a7b36019c0ede8eda0eb20762105e2",
    "sambuk": "f1006526567232b6f34dfb0fbcedef57ee5c1cb60154aad12e7c1abaaeff6fe2",
