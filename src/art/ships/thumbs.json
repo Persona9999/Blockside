@@ -1,346 +1,350 @@
 {
- "atlasSHA256": "3c00b832382633f72c75c395cd3be3f6f070f265a897d0fd71d590e67b2e6163",
+ "atlasSHA256": "995da36b7318719beefcc95dfa5da965c1721799f6bb92383d567d248bdfc51e",
  "cols": 6,
  "h": 160,
  "icons": {
-  "aqrab": [
+  "agadiri": [
    0,
+   0
+  ],
+  "aqrab": [
+   1,
    0
   ],
   "badan": [
-   1,
+   2,
    0
   ],
   "barbados": [
-   2,
+   3,
    0
   ],
   "battery_carib": [
-   3,
+   4,
    0
   ],
   "battery_carib_s": [
-   4,
+   5,
    0
   ],
   "battery_en": [
-   5,
-   0
+   0,
+   1
   ],
   "bezaisen": [
-   0,
+   1,
    1
   ],
   "bizerte_barque": [
-   1,
+   2,
    1
   ],
   "boaviagem": [
-   2,
+   3,
    1
   ],
   "centurion": [
-   3,
+   4,
    1
   ],
   "concepcion": [
-   4,
+   5,
    1
   ],
   "constitution": [
-   5,
-   1
+   0,
+   2
   ],
   "cosecha": [
-   0,
+   1,
    2
   ],
   "daniuchuan": [
-   1,
+   2,
    2
   ],
   "dingyuan": [
-   2,
+   3,
    2
   ],
   "djerba": [
-   3,
+   4,
    2
   ],
   "dromon": [
-   4,
+   5,
    2
   ],
   "ember": [
-   5,
-   2
+   0,
+   3
   ],
   "falcon": [
-   0,
+   1,
    3
   ],
   "flyingfish": [
-   1,
+   2,
    3
   ],
   "fort_carib": [
-   2,
+   3,
    3
   ],
   "fort_en": [
-   3,
+   4,
    3
   ],
   "fort_es": [
-   4,
+   5,
    3
   ],
   "fort_galata": [
-   5,
-   3
+   0,
+   4
   ],
   "fort_roche": [
-   0,
+   1,
    4
   ],
   "fusta": [
-   1,
+   2,
    4
   ],
   "galea": [
-   2,
+   3,
    4
   ],
   "galeazza": [
-   3,
+   4,
    4
   ],
   "ganzengchuan": [
-   4,
+   5,
    4
   ],
   "ghurab": [
-   5,
-   4
+   0,
+   5
   ],
   "gloire": [
-   0,
+   1,
    5
   ],
   "gondola": [
-   1,
+   2,
    5
   ],
   "gozabune": [
-   2,
+   3,
    5
   ],
   "guineaman": [
-   3,
+   4,
    5
   ],
   "jong": [
-   4,
+   5,
    5
   ],
   "jukung": [
-   5,
-   5
+   0,
+   6
   ],
   "korakora": [
-   0,
+   1,
    6
   ],
   "kroon": [
-   1,
+   2,
    6
   ],
   "labelle": [
-   2,
+   3,
    6
   ],
   "lancang": [
-   3,
+   4,
    6
   ],
   "maghrebi": [
-   4,
+   5,
    6
   ],
   "maluku": [
-   5,
-   6
+   0,
+   7
   ],
   "masula": [
-   0,
+   1,
    7
   ],
   "matsushima": [
-   1,
+   2,
    7
   ],
   "monitor": [
-   2,
+   3,
    7
   ],
   "mtepe": [
-   3,
+   4,
    7
   ],
   "najm": [
-   4,
+   5,
    7
   ],
   "napoleon": [
-   5,
-   7
+   0,
+   8
   ],
   "nawras": [
-   0,
+   1,
    8
   ],
   "ngalawa": [
-   1,
+   2,
    8
   ],
   "nightlamp": [
-   2,
+   3,
    8
   ],
   "ningbo_trader": [
-   3,
+   4,
    8
   ],
   "omanescort": [
-   4,
+   5,
    8
   ],
   "oxford": [
-   5,
-   8
+   0,
+   9
   ],
   "padewakang": [
-   0,
+   1,
    9
   ],
   "pattamar": [
-   1,
+   2,
    9
   ],
   "pearl_sampan": [
-   2,
+   3,
    9
   ],
   "perahu": [
-   3,
+   4,
    9
   ],
   "phoenix": [
-   4,
+   5,
    9
   ],
   "pinas": [
-   5,
-   9
+   0,
+   10
   ],
   "piragua": [
-   0,
+   1,
    10
   ],
   "polacca": [
-   1,
+   2,
    10
   ],
   "punt": [
-   2,
+   3,
    10
   ],
   "reale": [
-   3,
+   4,
    10
   ],
   "sambuk": [
-   4,
+   5,
    10
   ],
   "sandal": [
-   5,
-   10
+   0,
+   11
   ],
   "sanroman": [
-   0,
+   1,
    11
   ],
   "sayf": [
-   1,
+   2,
    11
   ],
   "selat": [
-   2,
+   3,
    11
   ],
   "sentinel": [
-   3,
+   4,
    11
   ],
   "setouchi_kohaya": [
-   4,
+   5,
    11
   ],
   "shachuan": [
-   5,
-   11
+   0,
+   12
   ],
   "stormkaap": [
-   0,
+   1,
    12
   ],
   "surat": [
-   1,
+   2,
    12
   ],
   "susquehanna": [
-   2,
+   3,
    12
   ],
   "swallow": [
-   3,
+   4,
    12
   ],
   "tartane": [
-   4,
+   5,
    12
   ],
   "tekpai": [
-   5,
-   12
-  ],
-  "tidegrave": [
    0,
    13
   ],
-  "tower_galata": [
+  "tidegrave": [
    1,
    13
   ],
-  "tradewind": [
+  "tower_galata": [
    2,
    13
   ],
-  "tridente": [
+  "tradewind": [
    3,
    13
   ],
-  "tungning_trader": [
+  "tridente": [
    4,
    13
   ],
-  "virginia": [
+  "tungning_trader": [
    5,
    13
   ],
-  "zeehaen": [
+  "virginia": [
    0,
+   14
+  ],
+  "zeehaen": [
+   1,
    14
   ]
  },
@@ -348,6 +352,7 @@
  "source": {
   "renderer": "79ef7fe4be292c4751bc3e4d6b6f91382d2ae4a4e1dc690bc7f1377aa1b2f847",
   "ships": {
+   "agadiri": "c10290a0d3f79f6ac94211d7b5a26558ccabc7fb1bdc86e9411965c3f1812dd2",
    "aqrab": "379e6b827013ed4b31b81506888147183e7db7cfc634cddc5c4d3454f7164464",
    "badan": "aae62ea9519aabc457fa966cfd60dbb4d46fbb53a0ab0d6cf450404c0865885c",
    "barbados": "0f8ec5d7065e75febe6e43a625e3f87495f9095f6f809562fe0b6c9ffb529415",

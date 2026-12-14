@@ -1,0 +1,54 @@
+{
+  "order": 850,
+  "ship": {
+    "id": "agadiri",
+    "el": "ship-agadiri",
+    "name": "摩洛哥大西洋商船",
+    "vxk": "agadiri.vxk",
+    "work": "ridge-two-agadiri-01m-assembly",
+    "author": "ridge-two",
+    "role": "merchant",
+    "cargoT": 32,
+    "names": ["蘇斯號", "阿特拉斯號", "阿加迪爾之星"],
+    "gangway": [[169.5, 42.5, 46], [169.5, 98.5, 46]],
+    "floodRim": [[130.5, 43.5, 46], [130.5, 97.5, 46], [185.5, 43.5, 46], [185.5, 97.5, 46]],
+    "cfg": {"pump": 4, "agile": 2.75, "upwind": 2.25},
+    "geo": {
+      "spar": [38, 51],
+      "marines": [95, 237],
+      "center": 38,
+      "aim": 33,
+      "aimZ": [12, 205],
+      "deckAim": [38, 46],
+      "rigAim": [60, 190],
+      "marineY": 12,
+      "qx": 16
+    },
+    "crew": {
+      "officers": 1,
+      "helm": 1,
+      "top": 0,
+      "marines": 0,
+      "monkeys": 0,
+      "hands": 6,
+      "carpenter": 1,
+      "sailmaker": 1,
+      "navigator": 1,
+      "quartermaster": 0,
+      "surgeon": 0,
+      "cook": 0
+    },
+    "idNext": {"anchor": 3, "binnacle": 2, "capstan": 2, "deck": 3, "door": 2, "ladders": 2, "mast": 3, "model": 9, "rudder": 2, "ship": 2, "yard": 3}
+  },
+  "card": {
+    "tons": 107,
+    "len": 18.4,
+    "guns": 0,
+    "gunTypes": {},
+    "volley": 0,
+    "drive": "sail",
+    "sails": 2,
+    "crew": 11
+  },
+  "lock": "c:1f271aaddc990cf2495b1dcf86ea369a003ff579"
+}
