@@ -1,0 +1,54 @@
+{
+  "order": 770,
+  "ship": {
+    "id": "padewakang",
+    "el": "ship-padewakang",
+    "name": "蘇拉威西群島貿易船",
+    "vxk": "padewakang.vxk",
+    "work": "ridge-two-padewakang-01m-assembly",
+    "author": "ridge-two",
+    "role": "merchant",
+    "cargoT": 65,
+    "names": ["蘇拉威西群島貿易船"],
+    "gangway": [[142.5, 46.5, 47], [142.5, 114.5, 47]],
+    "floodRim": [[137.5, 46.5, 47], [137.5, 114.5, 47], [176.5, 46.5, 47], [176.5, 114.5, 47]],
+    "cfg": {"pump": 5, "agile": 2.1, "upwind": 1.22},
+    "geo": {
+      "spar": [38, 52],
+      "marines": [90, 213],
+      "center": 38,
+      "aim": 31,
+      "aimZ": [12, 201],
+      "deckAim": [38, 48],
+      "rigAim": [60, 176],
+      "marineY": 11,
+      "qx": 16
+    },
+    "crew": {
+      "officers": 1,
+      "helm": 1,
+      "top": 0,
+      "marines": 0,
+      "monkeys": 0,
+      "hands": 13,
+      "carpenter": 1,
+      "sailmaker": 1,
+      "navigator": 1,
+      "quartermaster": 0,
+      "surgeon": 0,
+      "cook": 0
+    },
+    "idNext": {"anchor": 3, "binnacle": 2, "capstan": 2, "deck": 3, "door": 2, "ladders": 2, "mast": 3, "model": 10, "rudder": 3, "ship": 2, "yard": 3}
+  },
+  "card": {
+    "tons": 197,
+    "len": 22.2,
+    "guns": 0,
+    "gunTypes": {},
+    "volley": 0,
+    "drive": "sail",
+    "sails": 2,
+    "crew": 18
+  },
+  "lock": "c:610c882bdeaa0ca7679e5774ca4f1f5c0d039725"
+}

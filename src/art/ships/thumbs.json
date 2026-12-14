@@ -1,5 +1,5 @@
 {
- "atlasSHA256": "489394087f6d34c1bffafdaf92df5ba093b40a9d5fa00753cf9914ad1fca4e3b",
+ "atlasSHA256": "163d5f011cf988689c538443c435c1ffb63e5235160a48d987c63f8f53835b8a",
  "cols": 6,
  "h": 160,
  "icons": {
@@ -203,112 +203,116 @@
    1,
    8
   ],
-  "pattamar": [
+  "padewakang": [
    2,
+   8
+  ],
+  "pattamar": [
+   3,
    8
   ],
   "pearl_sampan": [
-   3,
+   4,
    8
   ],
   "phoenix": [
-   4,
+   5,
    8
   ],
   "pinas": [
-   5,
-   8
+   0,
+   9
   ],
   "piragua": [
-   0,
+   1,
    9
   ],
   "punt": [
-   1,
+   2,
    9
   ],
   "reale": [
-   2,
+   3,
    9
   ],
   "sambuk": [
-   3,
+   4,
    9
   ],
   "sandal": [
-   4,
+   5,
    9
   ],
   "sanroman": [
-   5,
-   9
+   0,
+   10
   ],
   "sayf": [
-   0,
+   1,
    10
   ],
   "sentinel": [
-   1,
+   2,
    10
   ],
   "setouchi_kohaya": [
-   2,
+   3,
    10
   ],
   "shachuan": [
-   3,
+   4,
    10
   ],
   "stormkaap": [
-   4,
+   5,
    10
   ],
   "surat": [
-   5,
-   10
+   0,
+   11
   ],
   "susquehanna": [
-   0,
+   1,
    11
   ],
   "swallow": [
-   1,
+   2,
    11
   ],
   "tartane": [
-   2,
+   3,
    11
   ],
   "tekpai": [
-   3,
+   4,
    11
   ],
   "tidegrave": [
-   4,
-   11
-  ],
-  "tower_galata": [
    5,
    11
   ],
-  "tradewind": [
+  "tower_galata": [
    0,
    12
   ],
-  "tridente": [
+  "tradewind": [
    1,
    12
   ],
-  "tungning_trader": [
+  "tridente": [
    2,
    12
   ],
-  "virginia": [
+  "tungning_trader": [
    3,
    12
   ],
-  "zeehaen": [
+  "virginia": [
    4,
+   12
+  ],
+  "zeehaen": [
+   5,
    12
   ]
  },
@@ -366,6 +370,7 @@
    "ningbo_trader": "820ec51285c24f59fb392aa65510c179cec32e5009c4b61dbbdd86c45f38a2bb",
    "omanescort": "d21ad5c9a4d1844237ea67c6448c7342484a0aacf18159ed2be17bc041f30e4e",
    "oxford": "7554cd6992b89796324ac0c688d8526d027b2a4578f2abbf04fe61bf6ac3ba95",
+   "padewakang": "8d73971e9bd64375b074653e277ce6e165e6918f335876bb32e877e4226dfd35",
    "pattamar": "ca92d13be6a7e810d9473c987d93e6a6e31b21f050b7491c7f19cec406aaf324",
    "pearl_sampan": "f96c7c1083ab08d56a61127a6ee54478c09bbb1a24615adc420c75e8c70c5d8b",
    "phoenix": "70f5d678a4543d942897e56f3119c1f04a1798cc9894800fbed80af8aa9c04ca",
