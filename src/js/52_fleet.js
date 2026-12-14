@@ -180,12 +180,13 @@ function spawnHdgQ() { return Q.has('hdg') && isFinite(+Q.get('hdg')) ? +Q.get('
 var SPAWN_HDG = spawnHdgQ();   // ?hdg=：玩法規則 origin（航海）的我艦開局船頭朝哪 —— 羅盤度數（0 ＝ 北 ＝ −z、90 ＝ 東 ＝ +x）；別的玩法不看
 /** 主選單的編成（FLEET_SET，05_hull.js）⇒ 一串：我艦、敵方第一艘、我方其他、敵方其他（一對一 ＝ [我艦, 敵艦]，跟以前同一個順序）。 */
 /** 艦名（TASK-0552）：照編成的順序（我艦、敵方第一艘、我方其他、敵方其他；候補也在裡面）發 —— 那一型的艦名池（05_hull.js names）裡第一個還沒用的，
- *  用完拿公共池 SHIP_NAMES_PUB，再用完 ⇒ 原名＋序號。同一場（兩邊合起來）不重名；只看編成 ⇒ 重開同一場名字不變、不抽 rnd()。 */
+ *  外殼可補充文化船名，再拿公共池 SHIP_NAMES_PUB，再用完 ⇒ 原名＋序號。同一場（兩邊合起來）不重名；只看編成 ⇒ 重開同一場名字不變、不抽 rnd()。 */
 function fleetNames(spec) {
-  var used = {};
+  var used = Object.create(null);
   function take(L) { for (var k = 0; k < L.length; k++) if (!used[L[k]]) return L[k]; return null; }
   return spec.map(function (f) {
-    var H = hullInfo(f.hull) || { name: f.hull }, nm = take(H.names || [H.name]) || take(SHIP_NAMES_PUB);
+    var H = hullInfo(f.hull) || { name: f.hull }, pool = shellOption('shipNamePool');
+    var nm = take(pool && !H.fixed ? pool(f.hull, H) : H.names || [H.name]) || take(SHIP_NAMES_PUB);
     for (var n = 2; !nm; n++) if (!used[H.name + ' ' + n]) nm = H.name + ' ' + n;
     used[nm] = true; return { team: f.team, hull: f.hull, name: nm };
   });
