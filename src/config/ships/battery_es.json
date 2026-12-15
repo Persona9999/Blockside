@@ -1,0 +1,54 @@
+{
+  "order": 890,
+  "ship": {
+    "id": "battery_es",
+    "el": "ship-battery-es",
+    "name": "西班牙砲台",
+    "vxk": "battery_es.vxk",
+    "work": "calli-civic-01m-es-battery",
+    "author": "calli",
+    "material": "stone",
+    "fixed": true,
+    "zw0": 1,
+    "geo": {
+      "spar": [
+        36,
+        40
+      ],
+      "marines": [
+        10,
+        10
+      ],
+      "center": 10,
+      "aim": 10,
+      "aimZ": [
+        2,
+        30
+      ],
+      "deckAim": [
+        2,
+        20
+      ],
+      "rigAim": [
+        60,
+        90
+      ]
+    },
+    "crew": {
+      "officers": 1,
+      "helm": 0,
+      "marines": 0,
+      "top": 0,
+      "monkeys": 1,
+      "handsK": 0.1,
+      "surgeon": 0,
+      "carpenter": 1,
+      "sailmaker": 1,
+      "cook": 0,
+      "navigator": 0,
+      "quartermaster": 0
+    },
+    "town": "es-battery"
+  },
+  "lock": "c:dd06aa46d6295e63e838f0307abeb21989f23070"
+}

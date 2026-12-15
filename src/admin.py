@@ -1092,7 +1092,7 @@ def vxk_write(path, h, body):
 # ⛔ 看不懂的就擋（Fail，不寫半份）：meta 裡不在下面兩張表的數字鍵、繩（兩件作品都沒有、沒樣本可對）、parts 的格子清單（cells／cellRuns／vox：照來源作品的比例算的）。
 #   要支援新的鍵 ⇒ 先找一件有它的作品對過，再加進表。
 VOX_M = 0.1                                                                # 遊戲的公尺／格（admin.py MAT_NUMS 的比重寫的是「一格 0.1 m ＝ 1 公升」）
-RESCALE_META_FREE = ('level', 'powder_lb')                                 # 沒有單位的數字：照抄
+RESCALE_META_FREE = ('level', 'powder_lb', 'deckz', 'wallin')             # 沒有單位的數字、公尺（城鎮圖層的水上建築：deckz 甲板高、wallin 落在堤面上的長度；Blocksail tools/townmodels.py）：照抄
 RESCALE_META_CELLS = ('thick', 'base')                                     # 格數：×k
 
 

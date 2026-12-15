@@ -1,0 +1,54 @@
+{
+  "order": 880,
+  "ship": {
+    "id": "fort_coastal",
+    "el": "ship-fort-coastal",
+    "name": "海岸堡壘",
+    "vxk": "fort_coastal.vxk",
+    "work": "apex-one-coastal-02m-fort",
+    "author": "apex-one",
+    "material": "stone",
+    "fixed": true,
+    "zw0": 1,
+    "geo": {
+      "spar": [
+        36,
+        40
+      ],
+      "marines": [
+        10,
+        10
+      ],
+      "center": 10,
+      "aim": 10,
+      "aimZ": [
+        2,
+        30
+      ],
+      "deckAim": [
+        2,
+        20
+      ],
+      "rigAim": [
+        60,
+        90
+      ]
+    },
+    "crew": {
+      "officers": 1,
+      "helm": 0,
+      "marines": 0,
+      "top": 0,
+      "monkeys": 1,
+      "handsK": 0.1,
+      "surgeon": 0,
+      "carpenter": 1,
+      "sailmaker": 1,
+      "cook": 0,
+      "navigator": 0,
+      "quartermaster": 0
+    },
+    "town": "common-coastal-fort-water"
+  },
+  "lock": "c:89f3018695d0fe9341411155c9e0971c7c8213f0"
+}
