@@ -3,12 +3,12 @@
 #   ./src/native/build.sh
 #   要 Emscripten 帶的 clang（emsdk）：找 EMSDK 環境變數，沒有 ⇒ D:/emsdk（安裝：git clone emsdk ⇒ emsdk install latest ⇒ emsdk activate latest）
 #   獨立的 wasm（不連 libc、不要 Emscripten 的 JS 膠水）：js/29_rigwasm.js 自己載（內嵌在成品裡、admin.py build 照 rig_cloth.json 擋「改了 C++ 沒重編」）
-#   -ffp-contract=off：不合併乘加（跟 JS 一步一步算的結果逐位元組相同）；-O3
+#   -ffp-contract=off：不合併乘加（跟 JS 一步一步算的結果逐位元組相同）；-O3；-msimd128：遊戲那一條四條邊一起算
 set -euo pipefail
 cd "$(dirname "$0")"
 EM="${EMSDK:-D:/emsdk}"
 CC="$EM/upstream/bin/clang++"; [ -x "$CC.exe" ] && CC="$CC.exe"
-FLAGS=(--target=wasm32 -O3 -ffp-contract=off -std=c++17 -nostdlib -fno-exceptions -fno-rtti -fno-builtin-sin
+FLAGS=(--target=wasm32 -O3 -msimd128 -ffp-contract=off -std=c++17 -nostdlib -fno-exceptions -fno-rtti -fno-builtin-sin
   -Wl,--no-entry -Wl,--strip-all -Wl,--initial-memory=1048576 -Wl,-z,stack-size=65536)
 "$CC" "${FLAGS[@]}" rig_cloth.cpp -o rig_cloth.wasm
 # 來源指紋：.cpp、.h、這支 build.sh 的 sha1（換行統一成 LF）⇒ admin.py build 重算一次、對不上就擋（改了沒重編）

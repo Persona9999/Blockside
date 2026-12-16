@@ -20,7 +20,7 @@ var RW_H = 0, RW_SCR = 0, RW_SCRN = 0, RW_GRIDS = [], RW_TPL = new WeakMap(), RW
 var RW_JOBS = [], RW_POST = [], RW_JOB = 0, RW_JOBN = 0, RW_LIVE = [], RW_LIVE_MAX = 256;
 var RW_GC = typeof FinalizationRegistry === 'function' ? new FinalizationRegistry(function (p) { if (RW) RW.rc_free(p); }) : null;
 var RW_WEAK = typeof WeakRef === 'function';                          // 沒有 WeakRef 的引擎 ⇒ RW_LIVE 存布本身（布不會被回收；照樣算對）
-var RW_FLAG = { torn: 1, loose: 2, limit: 4, flutter: 8 };          // 同 rig_cloth.cpp 的 F_*
+var RW_FLAG = { torn: 1, loose: 2, limit: 4, flutter: 8, fast: 16, spread: 32 };          // 同 rig_cloth.cpp 的 F_*
 // 常駐那一塊的欄位：[名字, 型別]（4 位元組的在前：對齊）；長度見 rwAdopt
 var RW_FIELDS = [['p', Float32Array], ['q', Float32Array], ['lraD', Float32Array], ['lraA', Int32Array], ['pin', Uint8Array], ['brk', Uint8Array], ['bbrk', Uint8Array]];
 /** 載入 wasm（只載一次）⇒ Promise。內嵌的位元組在 #rig-wasm（vxk_inline.py 填的 base64）。 */
@@ -66,8 +66,46 @@ function rwTpl(S) {
   t.base = base; RW_TPL.set(S, t); if (RW_GC) RW_GC.register(S, base, t);
   return t;
 }
+/** 把邊分組：同一組裡沒有共用的點（貪婪上色）⇒ { o 新的順序（原本第幾條）, n4 前幾條是四條一組 }；湊不滿四條的排到最後。 */
+function rwGroup(a, b, n) {
+  var used = [], G = [], i, c, o = [], tail = [];
+  for (i = 0; i < n; i++) used.push([]);
+  for (i = 0; i < a.length; i++) { var ua = used[a[i]], ub = used[b[i]]; for (c = 0; ua[c] || ub[c]; c++); ua[c] = ub[c] = true; (G[c] || (G[c] = [])).push(i); }
+  G.forEach(function (g) { var m = g.length & ~3; for (var k = 0; k < g.length; k++) (k < m ? o : tail).push(g[k]); });
+  return { o: o.concat(tail), n4: o.length };
+}
+var SPREAD_N = 16, SPREAD_MIN = 0.8, SPREAD_FAR = 0.3;   // 撐開：挑幾個點、兩點至少離原本的幾成、只管離得比帆的跨度這幾成遠的（⛔ 12 個點、6.5 成都試過：又會捲住）
+/** 撐開約束（rig_cloth.cpp spread）：從作品的形狀挑最分散的幾個點，兩兩一筆 ⇒ { a, b, m 最短距離 }。 */
+function rwSpread(S) {
+  var P = S.p0, n = P ? P.length / 3 : 0, id = [], a = [], b = [], m = [], i, j, k, far = 0;
+  if (n < SPREAD_N) return { a: a, b: b, m: m };
+  function d(u, v) { return Math.hypot(P[u * 3] - P[v * 3], P[u * 3 + 1] - P[v * 3 + 1], P[u * 3 + 2] - P[v * 3 + 2]); }
+  var near = new Float64Array(n).fill(Infinity), c = [0, 0, 0];
+  for (i = 0; i < n * 3; i++) c[i % 3] += P[i] / n;
+  for (i = k = 0; i < n; i++) { var r = Math.hypot(P[i * 3] - c[0], P[i * 3 + 1] - c[1], P[i * 3 + 2] - c[2]); if (r > far) { far = r; k = i; } }   // 第一點：離中心最遠（一定是角）
+  for (j = 0; j < SPREAD_N; j++) { id.push(k); for (i = 0; i < n; i++) near[i] = Math.min(near[i], d(i, id[j])); for (i = k = 0; i < n; i++) if (near[i] > near[k]) k = i; }
+  far = 0; for (i = 0; i < id.length; i++) for (j = 0; j < i; j++) far = Math.max(far, d(id[i], id[j]));
+  for (i = 0; i < id.length; i++) for (j = 0; j < i; j++) { var l = d(id[i], id[j]); if (l > far * SPREAD_FAR) { a.push(id[i]); b.push(id[j]); m.push(l * SPREAD_MIN); } }
+  return { a: a, b: b, m: m };
+}
+/** 遊戲那一條用的資料（rig_cloth.cpp struct Fast）：邊分好組、撐開約束，一個模板只排一次，跟著模板放掉。回位址。 */
+function rwFast(S, t) {
+  if (t.fast) return t.fast;
+  var n = 0, i; for (i = 0; i < S.tris.length; i++) if (S.tris[i] >= n) n = S.tris[i] + 1;
+  for (i = 0; i < S.ea.length; i++) n = Math.max(n, S.ea[i] + 1, S.eb[i] + 1);
+  var E = rwGroup(S.ea, S.eb, n), B = rwGroup(S.ba, S.bb, n), Z = rwSpread(S), nE = t.nE, nB = t.nB, nS = Z.a.length;
+  var p = rwAlloc(64 + (nE + nB + nS) * 4 + (nE + nB) * 6 + nS * 4 + 8), o = p + 64, f = {};
+  function put(k, A, M, w) { f[k] = o; M.set(A, o / w); o += A.length * w; }
+  function pick(A, G) { return G.o.map(function (e) { return A[e]; }); }
+  put('er', pick(S.rest, E), RW_F32, 4); put('br', pick(S.brest, B), RW_F32, 4); put('sm', Z.m, RW_F32, 4);   // float 先（4 對齊），uint16 在後
+  put('ea', pick(S.ea, E), RW_U16, 2); put('eb', pick(S.eb, E), RW_U16, 2); put('es', E.o, RW_U16, 2); put('ba', pick(S.ba, B), RW_U16, 2); put('bb', pick(S.bb, B), RW_U16, 2); put('bs', B.o, RW_U16, 2);
+  put('sa', Z.a, RW_U16, 2); put('sb', Z.b, RW_U16, 2);
+  RW_I32.set([E.n4, nE, f.ea, f.eb, f.er, f.es, B.n4, nB, f.ba, f.bb, f.br, f.bs, nS, f.sa, f.sb, f.sm], p >> 2);
+  t.fast = p; if (RW_GC) RW_GC.register(S, p, t);
+  return p;
+}
 /** 吹鼓的暫時模板用完就放掉（不等回收）。 */
-function rwTplFree(S) { var t = RW_TPL.get(S); if (!t) return; RW_TPL.delete(S); if (RW_GC) RW_GC.unregister(t); RW.rc_free(t.base); }
+function rwTplFree(S) { var t = RW_TPL.get(S); if (!t) return; RW_TPL.delete(S); if (RW_GC) RW_GC.unregister(t); RW.rc_free(t.base); if (t.fast) RW.rc_free(t.fast); }
 function rwMkViews(k) { var v = {}; RW_FIELDS.forEach(function (f) { v[f[0]] = new f[1](RW_BUF, k.off[f[0]], k.len[f[0]]); }); return v; }
 /** 這一面布常駐在 wasm（第一次 ⇒ 配一塊；JS 換掉的陣列 ⇒ 抄進那一塊、換回視圖）。t ＝ rwTpl 的模板。⚠ 會配置 ⇒ 只在 rwFlush 開頭叫。 */
 function rwAdopt(c, t) {
@@ -103,7 +141,7 @@ function rwHdr(h, t, n, a, tp, nt, o, g) {
   RW_I32[I] = n; RW_I32[I + 1] = t.nE; RW_I32[I + 2] = t.nB; RW_I32[I + 3] = t.nT;
   RW_I32[I + 4] = t.ea; RW_I32[I + 5] = t.eb; RW_I32[I + 6] = t.rest; RW_I32[I + 7] = t.ba; RW_I32[I + 8] = t.bb; RW_I32[I + 9] = t.brest; RW_I32[I + 10] = t.tris; RW_I32[I + 11] = t.te;
   RW_I32[I + 12] = a.p; RW_I32[I + 13] = a.q; RW_I32[I + 14] = a.pin; RW_I32[I + 15] = a.brk; RW_I32[I + 16] = a.bbrk; RW_I32[I + 17] = a.lraD; RW_I32[I + 18] = a.lraA; RW_I32[I + 19] = tp;
-  RW_I32[I + 20] = nt; RW_I32[I + 21] = o.flags; RW_I32[I + 22] = o.itn; RW_I32[I + 23] = o.sub; RW_I32[I + 24] = o.limIt || 0; RW_I32[I + 25] = o.steps || 1; RW_I32[I + 26] = g;
+  RW_I32[I + 20] = nt; RW_I32[I + 21] = o.flags; RW_I32[I + 22] = o.itn; RW_I32[I + 23] = o.sub; RW_I32[I + 24] = o.limIt || 0; RW_I32[I + 25] = o.steps || 1; RW_I32[I + 26] = g; RW_I32[I + 27] = o.flags & RW_FLAG.fast ? t.fast : 0;
   RW_F64[F] = o.inv; RW_F64[F + 1] = o.dms; RW_F64[F + 2] = o.d2s; RW_F64[F + 3] = o.kw; RW_F64[F + 4] = o.flutter || 0; RW_F64[F + 5] = o.st || 0; RW_F64[F + 6] = o.k1 || 0;
   RW_F64[F + 7] = o.wl[0]; RW_F64[F + 8] = o.wl[1]; RW_F64[F + 9] = o.wl[2]; RW_F64[F + 10] = o.gv[0]; RW_F64[F + 11] = o.gv[1]; RW_F64[F + 12] = o.gv[2];
 }
@@ -119,7 +157,7 @@ function rwFlush() {
     RW_JOBS = [];
     var maxN = 0, nt = 0, grids = [], gi;
     for (i = 0; i < J.length; i++) {                                     // ① 配置都在這裡（模板、常駐的那一塊、風壓的暫存、表頭那一排）：之後到 rc_run 結束都不會長大
-      j = J[i]; j.t = rwTpl(j.c.T.sim); rwAdopt(j.c, j.t);
+      j = J[i]; j.t = rwTpl(j.c.T.sim); rwFast(j.c.T.sim, j.t); rwAdopt(j.c, j.t);
       if (j.c.rw.n > maxN) maxN = j.c.rw.n;
       if (j.teth) nt += j.teth.length;
       gi = 0; if (j.g) { gi = grids.indexOf(j.g); if (gi < 0) { gi = grids.length; grids.push(j.g); } } j.gi = gi;

@@ -495,12 +495,24 @@ function clothLra(sh, c) {
 function hitGrid(g, p, q, o) {
   if (g.get(Math.floor(p[o]), Math.floor(p[o + 1]), Math.floor(p[o + 2])) && !g.get(Math.floor(q[o]), Math.floor(q[o + 1]), Math.floor(q[o + 2]))) { p[o] = q[o]; p[o + 1] = q[o + 1]; p[o + 2] = q[o + 2]; }
 }
+/** 這面帆要不要撐開（rig_cloth.cpp spread：鬆掉的帆腳不會捲到背面卡住）：帆是完整的、該綁的都還綁著才要。
+ *  帆撕了、帆腳索或它靠的繩斷了 ⇒ 放手，讓它捲、讓它飄（Tim 2026-12-17「帆角斷了之後可以捲」）。旗、布片不撐。 */
+function clothSpread(sh, c) {
+  var s = sh.sails[c.T.ti], T = c.T.sim, i; if (!s || s.flag || s.dead || c.torn || c.loose || !T.hk) return false;
+  if (c.tt) for (i = 0; i < c.tt.length; i++) if (sh.ropes[c.tt[i].j].dead || sh.tCut && sh.tCut[c.tt[i].j]) return false;
+  for (i = 0; i < T.n; i++) {
+    if (!T.hk[i]) continue;
+    if (T.hk[i] === 2 && sh.ropes[T.hv[i]].dead) return false;
+    if (!c.pin[i] && !(c.tt && c.tt.some(function (t) { return t.i === i; }))) return false;
+  }
+  return true;
+}
 /** 一面布走 reps 步（每步 h 秒；沒給 ＝ 1 步）—— 整段迴圈在 wasm 裡（TASK-1377：src/native/rig_cloth.cpp、29_rigwasm.js；JS 版拿掉了）。
  *  ⚠ 只排隊（rwQueue）：這一格全部的船排完，rwFlush 一次走完（physFrame、50_sim.js 模擬一步的最後）⇒ 排完到 rwFlush 之前 c.p 還是上一步的；要讀走完的用 rwAfter。
  *  做的事跟以前的 JS 版一樣、照同一個順序：
  *    ① 風壓：每個三角形沿法線推，大小 ∝（相對風在法線上的分量）²，相對風扣掉布自己的速度；一道一道走過布面的波紋（FLUTTER；不抽亂數）
  *    ② 小步長（TASK-0821；Macklin 等 2019「Small Steps」）：同樣的花費切成 itn 小步（風壓照這一步開頭算一次、每小步共用；速度保留照每秒換算 ⇒ 跟切幾步無關），每小步：
- *       Verlet → 落下來的布碰到甲板、船殼退回上一步（hitGrid）→ 距離約束（結構邊；隔一小步再解跨點邊）→ sheet 拉住帆腳（tethSolve）→ 拉伸上限（clothLimit）
+ *       Verlet → 落下來的布碰到甲板、船殼退回上一步（hitGrid）→ 距離約束（結構邊；隔一小步再解跨點邊）→ 撐開（clothSpread）→ sheet 拉住帆腳（tethSolve）→ 拉伸上限（clothLimit）
  *       SAIL_SUB 0 ⇒ 照以前：一步走完再解 itn 次、最後夾一次。
  *  這裡只算這一步的常數（步長、阻尼、風壓倍率、波紋的相位）、綁點沿著布的距離（clothLra：綁點、斷邊、sheet 變了才重算）、sheet 這一步的長度（tethPre）。
  *  reps 步（切小步，TASK-0797）共用同一組：以前每一小步各叫一次，各算一次 —— 小步之間綁點、斷邊、sheet、帆桁都不變 ⇒ 算出來一樣。 */
@@ -508,7 +520,7 @@ function clothStep(sh, c, wl, gv, h, reps) {                 // c.kw：風壓倍
   var HC = h || (c.ev || steps60(rigLv().every)) * DT, itn = c.itn || rigLv().it, sub = SAIL_SUB ? itn : 1, hs = HC / sub, dmp = decay60(DAMP, HC), lim = SAIL_STRETCH > 0;
   if (lim) { var sg = clothLraSig(sh, c); if (c.lraSig !== sg || !c.lraD) { clothLra(sh, c); c.lraSig = sg; } }
   rwQueue(c, c.tt ? tethPre(sh, c) : null, {
-    flags: (c.torn ? RW_FLAG.torn : 0) | (c.loose ? RW_FLAG.loose : 0) | (lim ? RW_FLAG.limit : 0) | RW_FLAG.flutter, itn: itn, sub: sub, limIt: SAIL_LIM_IT, steps: reps || 1,
+    flags: (c.torn ? RW_FLAG.torn : 0) | (c.loose ? RW_FLAG.loose : 0) | (lim ? RW_FLAG.limit : 0) | RW_FLAG.flutter | RW_FLAG.fast | (clothSpread(sh, c) ? RW_FLAG.spread : 0), itn: itn, sub: sub, limIt: SAIL_LIM_IT, steps: reps || 1,
     inv: 1 / (3 * HC / sub), dms: sub > 1 ? Math.pow(dmp, 1 / sub) : dmp, d2s: hs * hs, kw: KW * (c.kw || 1), flutter: FLUTTER, st: SIMT * 5.5, k1: 1 + SAIL_STRETCH, wl: wl, gv: gv
   }, sh.grid);
 }

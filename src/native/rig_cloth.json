@@ -1,11 +1,11 @@
 {
- "src": "095f17ab00108e7e7bbfb62d53be598a6b9459fe",
+ "src": "3946355517959c6238521c2721947f7e3421416a",
  "files": [
   "build.sh",
   "fdlibm_sin.h",
   "rig_cloth.cpp"
  ],
- "wasm": "7262346a8bb7b4a5324570ad2d5eb1ba12003fe7",
- "bytes": 5982,
+ "wasm": "4f487983b23af9aa5d5b19621faaa870fe954f41",
+ "bytes": 8870,
  "clang": "clang version 24.0.0git"
 }
